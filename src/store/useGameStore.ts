@@ -1,11 +1,13 @@
 /**
- * Zustand store — Auth pelajar tempatan, bintang setiap soalan, markah kuiz,
- * dan kemajuan kunci Istana Juara. Disimpan ke localStorage (persist).
- * Selaras DEVELOPMENT.md §2 & §1.
+ * Zustand store — Auth pelajar & kemajuan (bintang, markah kuiz) yang disegerakkan terus ke Supabase.
  */
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { BINTANG_MAKSIMUM } from '@/data/bicaraData';
+import {
+  logKeluarSupabase,
+  muatKemajuanMuridSupabase,
+  simpanKemajuanSupabase,
+} from '@/lib/supabaseService';
 import type { Bintang, PelajarProfile, SesiAktif } from '@/types/bicara';
 
 interface GameState {
@@ -21,6 +23,7 @@ interface GameState {
   daftar: (profil: PelajarProfile) => void;
   logMasuk: (profil: PelajarProfile) => void;
   logKeluar: () => void;
+  muatKemajuanDariSupabase: (userId: string) => Promise<void>;
 
   tetapkanBintang: (soalanId: string, bintang: Bintang) => void;
   tetapkanKuiz: (soalanId: string, markah: number) => void;
@@ -28,42 +31,55 @@ interface GameState {
   resetKemajuan: () => void;
 }
 
-export const useGameStore = create<GameState>()(
-  persist(
-    (set) => ({
-      pelajar: null,
-      bintang: {},
-      kuizMarkah: {},
-      sesiAktif: null,
+export const useGameStore = create<GameState>()((set, get) => ({
+  pelajar: null,
+  bintang: {},
+  kuizMarkah: {},
+  sesiAktif: null,
 
-      daftar: (profil) => set({ pelajar: profil }),
-      logMasuk: (profil) => set({ pelajar: profil }),
-      logKeluar: () => set({ pelajar: null, sesiAktif: null }),
+  daftar: (profil) => set({ pelajar: profil }),
+  logMasuk: (profil) => set({ pelajar: profil }),
 
-      tetapkanBintang: (soalanId, bintang) =>
-        set((state) => {
-          const sebelum = state.bintang[soalanId] ?? 0;
-          if (bintang <= sebelum) return state;
-          return { bintang: { ...state.bintang, [soalanId]: bintang } };
-        }),
+  logKeluar: () => {
+    void logKeluarSupabase();
+    set({ pelajar: null, bintang: {}, kuizMarkah: {}, sesiAktif: null });
+  },
 
-      tetapkanKuiz: (soalanId, markah) =>
-        set((state) => {
-          const sebelum = state.kuizMarkah[soalanId] ?? 0;
-          if (markah <= sebelum) return state;
-          return { kuizMarkah: { ...state.kuizMarkah, [soalanId]: markah } };
-        }),
+  muatKemajuanDariSupabase: async (userId) => {
+    const { bintang, kuizMarkah } = await muatKemajuanMuridSupabase(userId);
+    set({ bintang, kuizMarkah });
+  },
 
-      setSesiAktif: (sesi) => set({ sesiAktif: sesi }),
-
-      resetKemajuan: () => set({ bintang: {}, kuizMarkah: {}, sesiAktif: null }),
+  tetapkanBintang: (soalanId, bintangBaharu) =>
+    set((state) => {
+      const sebelum = state.bintang[soalanId] ?? 0;
+      if (bintangBaharu <= sebelum) return state;
+      const bintang = { ...state.bintang, [soalanId]: bintangBaharu };
+      const userId = state.pelajar?.id;
+      if (userId) {
+        const markahKuiz = state.kuizMarkah[soalanId] ?? 0;
+        void simpanKemajuanSupabase(userId, soalanId, bintangBaharu, markahKuiz);
+      }
+      return { bintang };
     }),
-    {
-      name: 'bicara-game-store',
-      version: 1,
-    },
-  ),
-);
+
+  tetapkanKuiz: (soalanId, markah) =>
+    set((state) => {
+      const sebelum = state.kuizMarkah[soalanId] ?? 0;
+      if (markah <= sebelum) return state;
+      const kuizMarkah = { ...state.kuizMarkah, [soalanId]: markah };
+      const userId = state.pelajar?.id;
+      if (userId) {
+        const b = get().bintang[soalanId] ?? 0;
+        void simpanKemajuanSupabase(userId, soalanId, b, markah);
+      }
+      return { kuizMarkah };
+    }),
+
+  setSesiAktif: (sesi) => set({ sesiAktif: sesi }),
+
+  resetKemajuan: () => set({ bintang: {}, kuizMarkah: {}, sesiAktif: null }),
+}));
 
 /* ============================================================
    Pemilih (Selectors)

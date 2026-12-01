@@ -40,7 +40,12 @@ export function TeacherDashboardPage() {
   const cikgu = useTeacherStore((s) => s.cikgu);
   const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
   const logKeluarCikgu = useTeacherStore((s) => s.logKeluarCikgu);
+  const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const hantarMaklumBalas = useTeacherStore((s) => s.hantarMaklumBalas);
+
+  useEffect(() => {
+    void muatRekodDariSupabase();
+  }, [muatRekodDariSupabase]);
 
   const [carian, setCarian] = useState('');
   const [penapis, setPenapis] = useState<PenapisStatus>('semua');

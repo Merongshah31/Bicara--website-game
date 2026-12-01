@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, BookOpenCheck, GraduationCap, KeyRound, Mail, School, User } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { daftarAkaunSupabase, logMasukSupabase } from '@/lib/supabaseService';
 import { cn } from '@/lib/cn';
 
 type Tab = 'masuk' | 'daftar';
@@ -18,7 +19,9 @@ export function AuthPage() {
   const navigate = useNavigate();
   const daftar = useGameStore((s) => s.daftar);
   const logMasuk = useGameStore((s) => s.logMasuk);
+  const muatKemajuanDariSupabase = useGameStore((s) => s.muatKemajuanDariSupabase);
   const logMasukCikgu = useTeacherStore((s) => s.logMasukCikgu);
+  const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
 
   const tabAwal: Tab = lokasi.pathname === '/daftar' ? 'daftar' : 'masuk';
   const [tab, setTab] = useState<Tab>(tabAwal);
@@ -28,15 +31,21 @@ export function AuthPage() {
   const [emel, setEmel] = useState('');
   const [kataLaluan, setKataLaluan] = useState('');
   const [ralat, setRalat] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [sedangProses, setSedangProses] = useState(false);
 
   const tukarTab = (t: Tab) => {
     setTab(t);
     setRalat(null);
+    setInfo(null);
     navigate(t === 'daftar' ? '/daftar' : '/login', { replace: true });
   };
 
-  const hantar = (e: FormEvent) => {
+  const hantar = async (e: FormEvent) => {
     e.preventDefault();
+    setRalat(null);
+    setInfo(null);
+
     if (tab === 'daftar' && !nama.trim()) {
       setRalat('Sila masukkan nama penuh anda.');
       return;
@@ -49,25 +58,84 @@ export function AuthPage() {
       );
       return;
     }
-
-    if (peranan === 'cikgu') {
-      logMasukCikgu({
-        nama: tab === 'daftar' ? nama.trim() : `Cikgu ${emel.split('@')[0] || 'BICARA'}`,
-        sekolah: kelas.trim() || 'Panitia Bahasa Melayu',
-        emel: emel.trim(),
-      });
-      navigate('/cikgu');
+    if (tab === 'daftar' && kataLaluan.length < 6) {
+      setRalat('Kata laluan mestilah sekurang-kurangnya 6 aksara.');
       return;
     }
 
-    const profil = {
-      nama: tab === 'daftar' ? nama.trim() : emel.split('@')[0] || 'Pelajar BICARA',
-      kelas: kelas.trim() || '4 Bestari',
-      emel: emel.trim(),
-    };
-    if (tab === 'daftar') daftar(profil);
-    else logMasuk(profil);
-    navigate('/peta');
+    setSedangProses(true);
+    try {
+      if (tab === 'daftar') {
+        const res = await daftarAkaunSupabase({
+          peranan,
+          nama: nama.trim(),
+          kelasAtauSekolah:
+            kelas.trim() || (peranan === 'cikgu' ? 'Panitia Bahasa Melayu' : '4 Bestari'),
+          emel: emel.trim(),
+          kataLaluan,
+        });
+        if (res.ralat) {
+          setRalat(res.ralat);
+          return;
+        }
+        if (res.perlukanPengesahanEmel) {
+          setInfo(
+            'Pendaftaran berjaya! Sila semak emel anda untuk pengesahan sebelum log masuk.',
+          );
+          return;
+        }
+        if (res.profil) {
+          if (res.profil.peranan === 'cikgu') {
+            logMasukCikgu({
+              id: res.profil.id,
+              nama: res.profil.nama,
+              sekolah: res.profil.kelasAtauSekolah,
+              emel: res.profil.emel,
+            });
+            await muatRekodDariSupabase();
+            navigate('/cikgu');
+          } else {
+            daftar({
+              id: res.profil.id,
+              nama: res.profil.nama,
+              kelas: res.profil.kelasAtauSekolah,
+              emel: res.profil.emel,
+            });
+            await muatKemajuanDariSupabase(res.profil.id);
+            navigate('/peta');
+          }
+        }
+        return;
+      }
+
+      const res = await logMasukSupabase(emel.trim(), kataLaluan, peranan);
+      if (res.ralat || !res.profil) {
+        setRalat(res.ralat ?? 'Log masuk gagal. Sila semak emel dan kata laluan anda.');
+        return;
+      }
+
+      if (res.profil.peranan === 'cikgu') {
+        logMasukCikgu({
+          id: res.profil.id,
+          nama: res.profil.nama,
+          sekolah: res.profil.kelasAtauSekolah,
+          emel: res.profil.emel,
+        });
+        await muatRekodDariSupabase();
+        navigate('/cikgu');
+      } else {
+        logMasuk({
+          id: res.profil.id,
+          nama: res.profil.nama,
+          kelas: res.profil.kelasAtauSekolah,
+          emel: res.profil.emel,
+        });
+        await muatKemajuanDariSupabase(res.profil.id);
+        navigate('/peta');
+      }
+    } finally {
+      setSedangProses(false);
+    }
   };
 
   return (
@@ -209,18 +277,26 @@ export function AuthPage() {
                 {ralat}
               </p>
             )}
+            {info && (
+              <p className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                {info}
+              </p>
+            )}
 
             <button
               type="submit"
-              className="w-full rounded-2xl border-2 border-gold bg-adventure py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-adventure-dark"
+              disabled={sedangProses}
+              className="w-full rounded-2xl border-2 border-gold bg-adventure py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-adventure-dark disabled:opacity-60"
             >
-              {peranan === 'cikgu'
-                ? tab === 'masuk'
-                  ? 'Masuk ke Dashboard Cikgu'
-                  : 'Daftar & Buka Dashboard Cikgu'
-                : tab === 'masuk'
-                  ? 'Log Masuk'
-                  : 'Daftar & Mula Bermain'}
+              {sedangProses
+                ? 'Menyambung ke Supabase...'
+                : peranan === 'cikgu'
+                  ? tab === 'masuk'
+                    ? 'Masuk ke Dashboard Cikgu'
+                    : 'Daftar & Buka Dashboard Cikgu'
+                  : tab === 'masuk'
+                    ? 'Log Masuk'
+                    : 'Daftar & Mula Bermain'}
             </button>
           </form>
 

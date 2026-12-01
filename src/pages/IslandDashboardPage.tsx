@@ -3,7 +3,7 @@
  * Reka bentuk 100% sepadan FigCraft dengan peta pulau interaktif penuh skrin,
  * skrol tajuk perkamen, HUD kemajuan & profil pelajar, serta Petunjuk Peta.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mic, Star } from 'lucide-react';
 import {
@@ -37,14 +37,23 @@ export function IslandDashboardPage() {
   const [bukaFeedback, setBukaFeedback] = useState(false);
 
   const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
+  const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const tandaSemuaDibaca = useTeacherStore((s) => s.tandaSemuaDibaca);
 
+  useEffect(() => {
+    void muatRekodDariSupabase();
+  }, [muatRekodDariSupabase]);
+
   const senaraiFeedback = useMemo(() => {
+    const emelAktif = (pelajar?.emel ?? '').toLowerCase();
     const namaAktif = (pelajar?.nama ?? '').toLowerCase();
     return rekodBertutur.filter(
-      (r) => r.maklumBalasCikgu && (!namaAktif || r.namaMurid.toLowerCase() === namaAktif),
+      (r) =>
+        r.maklumBalasCikgu &&
+        ((emelAktif && r.emelMurid.toLowerCase() === emelAktif) ||
+          (namaAktif && r.namaMurid.toLowerCase() === namaAktif)),
     );
-  }, [rekodBertutur, pelajar?.nama]);
+  }, [rekodBertutur, pelajar?.emel, pelajar?.nama]);
 
   const bilBelumBaca = useMemo(
     () => senaraiFeedback.filter((r) => r.maklumBalasCikgu && !r.maklumBalasCikgu.dibacaMurid).length,
@@ -149,7 +158,7 @@ export function IslandDashboardPage() {
         bilFeedbackBelumBaca={bilBelumBaca}
         onBukaFeedback={() => {
           setBukaFeedback(true);
-          if (pelajar?.nama) tandaSemuaDibaca(pelajar.nama);
+          if (pelajar?.emel) void tandaSemuaDibaca(pelajar.emel);
         }}
         onKeluar={() => {
           logKeluar();

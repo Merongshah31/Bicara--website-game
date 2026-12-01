@@ -1,0 +1,110 @@
+-- ============================================================
+-- Skema Pangkalan Data Supabase — Permainan Interaktif BICARA
+-- Jalankan skrip ini di Supabase Dashboard -> SQL Editor -> Run
+-- ============================================================
+
+-- 1. Jadual Profil Pengguna (Murid & Cikgu)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  peranan text not null check (peranan in ('murid', 'cikgu')),
+  nama text not null,
+  kelas_atau_sekolah text not null default '',
+  emel text not null,
+  created_at timestamptz not null default now()
+);
+
+-- 2. Jadual Kemajuan Murid (Bintang & Markah Kuiz setiap soalan)
+create table if not exists public.student_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  soalan_id text not null,
+  bintang smallint not null default 0 check (bintang between 0 and 3),
+  markah_kuiz smallint not null default 0 check (markah_kuiz between 0 and 100),
+  updated_at timestamptz not null default now(),
+  unique (user_id, soalan_id)
+);
+
+-- 3. Jadual Penghantaran Ujian Bertutur & Maklum Balas Cikgu
+create table if not exists public.speaking_submissions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  nama_murid text not null,
+  kelas text not null default '',
+  emel_murid text not null default '',
+  tema_kod text not null,
+  tajuk_soalan text not null,
+  soalan_id text not null,
+  markah_akhir smallint not null default 0,
+  bintang smallint not null default 0 check (bintang between 0 and 3),
+  gelaran text not null default '',
+  pecahan jsonb not null default '{}'::jsonb,
+  markah_kuiz smallint,
+  transkrip_langkah jsonb not null default '{}'::jsonb,
+  ulasan_cikgu text,
+  nama_cikgu text,
+  tarikh_ulasan timestamptz,
+  dibaca_murid boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- Aktifkan Row Level Security (RLS)
+alter table public.profiles enable row level security;
+alter table public.student_progress enable row level security;
+alter table public.speaking_submissions enable row level security;
+
+-- Polisi RLS: profiles
+drop policy if exists "Pengguna boleh lihat profil sendiri atau cikgu lihat semua" on public.profiles;
+create policy "Pengguna boleh lihat profil sendiri atau cikgu lihat semua"
+  on public.profiles for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Pengguna boleh cipta profil sendiri" on public.profiles;
+create policy "Pengguna boleh cipta profil sendiri"
+  on public.profiles for insert
+  to authenticated
+  with check (auth.uid() = id);
+
+drop policy if exists "Pengguna boleh kemas kini profil sendiri" on public.profiles;
+create policy "Pengguna boleh kemas kini profil sendiri"
+  on public.profiles for update
+  to authenticated
+  using (auth.uid() = id);
+
+-- Polisi RLS: student_progress
+drop policy if exists "Pengguna sah boleh lihat kemajuan" on public.student_progress;
+create policy "Pengguna sah boleh lihat kemajuan"
+  on public.student_progress for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Murid boleh simpan kemajuan sendiri" on public.student_progress;
+create policy "Murid boleh simpan kemajuan sendiri"
+  on public.student_progress for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Murid boleh kemas kini kemajuan sendiri" on public.student_progress;
+create policy "Murid boleh kemas kini kemajuan sendiri"
+  on public.student_progress for update
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- Polisi RLS: speaking_submissions
+drop policy if exists "Pengguna sah boleh lihat rekod ujian bertutur" on public.speaking_submissions;
+create policy "Pengguna sah boleh lihat rekod ujian bertutur"
+  on public.speaking_submissions for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Murid boleh hantar ujian bertutur" on public.speaking_submissions;
+create policy "Murid boleh hantar ujian bertutur"
+  on public.speaking_submissions for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Cikgu & murid boleh kemas kini ulasan atau status dibaca" on public.speaking_submissions;
+create policy "Cikgu & murid boleh kemas kini ulasan atau status dibaca"
+  on public.speaking_submissions for update
+  to authenticated
+  using (true);

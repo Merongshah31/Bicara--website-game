@@ -120,12 +120,14 @@ export interface KuizSoalan {
    Store / Kemajuan Pelajar
    ============================================================ */
 export interface PelajarProfile {
+  id?: string;
   nama: string;
   kelas: string;
   emel: string;
 }
 
 export interface CikguProfile {
+  id?: string;
   nama: string;
   sekolah: string;
   emel: string;

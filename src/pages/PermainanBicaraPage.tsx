@@ -191,7 +191,8 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
         percubaanFinal.forEach((p) => {
           if (p.transkrip.trim()) transkripLangkah[p.kod] = p.transkrip.trim();
         });
-        simpanRekodBertutur({
+        void simpanRekodBertutur({
+          userId: pelajar.id ?? null,
           namaMurid: pelajar.nama,
           kelas: pelajar.kelas,
           emelMurid: pelajar.emel,

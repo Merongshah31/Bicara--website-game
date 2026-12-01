@@ -2,7 +2,7 @@
  * App.tsx — Susunan laluan halaman awam vs dunia permainan.
  * Selaras DEVELOPMENT.md §2 & PRD.md §3.
  */
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -20,6 +20,7 @@ import { TeacherDashboardPage } from '@/pages/TeacherDashboardPage';
 import { AudioControlWidget } from '@/components/common/AudioControlWidget';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { dapatkanSesiSupabase } from '@/lib/supabaseService';
 
 /** Skrol ke atas apabila laluan berubah. */
 function ScrollToTop() {
@@ -60,6 +61,49 @@ function HalamanTidakDijumpai() {
 }
 
 export default function App() {
+  const [sesiSedia, setSesiSedia] = useState(false);
+
+  // Pulihkan sesi Supabase secara automatik apabila halaman dimuat semula
+  useEffect(() => {
+    let aktif = true;
+    void (async () => {
+      try {
+        const profil = await dapatkanSesiSupabase();
+        if (!aktif || !profil) return;
+        if (profil.peranan === 'cikgu') {
+          useTeacherStore.getState().logMasukCikgu({
+            id: profil.id,
+            nama: profil.nama,
+            sekolah: profil.kelasAtauSekolah,
+            emel: profil.emel,
+          });
+          await useTeacherStore.getState().muatRekodDariSupabase();
+        } else {
+          useGameStore.getState().logMasuk({
+            id: profil.id,
+            nama: profil.nama,
+            kelas: profil.kelasAtauSekolah,
+            emel: profil.emel,
+          });
+          await useGameStore.getState().muatKemajuanDariSupabase(profil.id);
+        }
+      } finally {
+        if (aktif) setSesiSedia(true);
+      }
+    })();
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  if (!sesiSedia) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-parchment text-sm font-bold text-royal">
+        Menyambung ke Supabase BICARA...
+      </div>
+    );
+  }
+
   return (
     <BrowserRouter>
       <ScrollToTop />
