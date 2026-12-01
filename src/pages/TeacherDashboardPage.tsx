@@ -1,0 +1,451 @@
+/**
+ * TeacherDashboardPage.tsx — Dashboard Khas Cikgu BICARA (/cikgu).
+ * Fokus kepada 3 tugas utama cikgu:
+ * 1. Semak markah murid (Ujian Bertutur & Kuiz Interaktif)
+ * 2. Semak transkrip penuh Ujian Bertutur (mengikut 6 langkah B-I-C-A-R-A)
+ * 3. Hantar maklum balas (feedback) kepada murid
+ * Tema Biru Diraja & Kuning Emas.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Award,
+  BookOpenCheck,
+  CheckCircle2,
+  Clock,
+  LogOut,
+  MessageSquareText,
+  Mic,
+  Search,
+  Send,
+  Star,
+  Users,
+} from 'lucide-react';
+import { useTeacherStore } from '@/store/useTeacherStore';
+import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
+import { cn } from '@/lib/cn';
+import type { RekodUjianBertutur } from '@/types/bicara';
+
+type PenapisStatus = 'semua' | 'belum' | 'sudah';
+
+const ULASAN_PANTAS = [
+  'Tahniah! Susunan B-I-C-A-R-A sangat kemas dan jelas.',
+  'Bagus! Cuba tambah penanda wacana dan contoh yang lebih spesifik.',
+  'Usaha yang baik. Lengkapkan langkah Rumusan (R) dan Ayat Penghubung (A) pada cubaan seterusnya.',
+  'Sebutan dan isi mantap! Teruskan latihan untuk Ujian Bertutur SPM.',
+];
+
+export function TeacherDashboardPage() {
+  const navigate = useNavigate();
+  const cikgu = useTeacherStore((s) => s.cikgu);
+  const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
+  const logKeluarCikgu = useTeacherStore((s) => s.logKeluarCikgu);
+  const hantarMaklumBalas = useTeacherStore((s) => s.hantarMaklumBalas);
+
+  const [carian, setCarian] = useState('');
+  const [penapis, setPenapis] = useState<PenapisStatus>('semua');
+  const [rekodDipilihId, setRekodDipilihId] = useState<string>(rekodBertutur[0]?.id ?? '');
+  const [drafUlasan, setDrafUlasan] = useState('');
+  const [notisHantar, setNotisHantar] = useState(false);
+
+  const senaraiTapis = useMemo(() => {
+    const q = carian.trim().toLowerCase();
+    return rekodBertutur.filter((r) => {
+      if (penapis === 'belum' && r.maklumBalasCikgu) return false;
+      if (penapis === 'sudah' && !r.maklumBalasCikgu) return false;
+      if (!q) return true;
+      return (
+        r.namaMurid.toLowerCase().includes(q) ||
+        r.kelas.toLowerCase().includes(q) ||
+        r.temaKod.toLowerCase().includes(q) ||
+        r.tajukSoalan.toLowerCase().includes(q)
+      );
+    });
+  }, [rekodBertutur, carian, penapis]);
+
+  const rekodAktif: RekodUjianBertutur | undefined = useMemo(
+    () =>
+      senaraiTapis.find((r) => r.id === rekodDipilihId) ??
+      senaraiTapis[0] ??
+      rekodBertutur[0],
+    [senaraiTapis, rekodDipilihId, rekodBertutur],
+  );
+
+  useEffect(() => {
+    setDrafUlasan(rekodAktif?.maklumBalasCikgu?.ulasan ?? '');
+    setNotisHantar(false);
+  }, [rekodAktif?.id, rekodAktif?.maklumBalasCikgu?.ulasan]);
+
+  // Statistik ringkas
+  const jumlahMurid = useMemo(
+    () => new Set(rekodBertutur.map((r) => r.namaMurid.toLowerCase())).size,
+    [rekodBertutur],
+  );
+  const menungguSemakan = useMemo(
+    () => rekodBertutur.filter((r) => !r.maklumBalasCikgu).length,
+    [rekodBertutur],
+  );
+  const purataMarkah = useMemo(() => {
+    if (rekodBertutur.length === 0) return 0;
+    const jumlah = rekodBertutur.reduce((sum, r) => sum + r.markahAkhir, 0);
+    return Math.round(jumlah / rekodBertutur.length);
+  }, [rekodBertutur]);
+
+  const simpanFeedback = () => {
+    if (!rekodAktif || !drafUlasan.trim()) return;
+    hantarMaklumBalas(rekodAktif.id, drafUlasan, cikgu?.nama ?? 'Cikgu BICARA');
+    setNotisHantar(true);
+    window.setTimeout(() => setNotisHantar(false), 3000);
+  };
+
+  const keluar = () => {
+    logKeluarCikgu();
+    navigate('/login');
+  };
+
+  return (
+    <div className="min-h-screen bg-parchment pb-12">
+      {/* Pengepala Portal Cikgu (Biru Diraja + Kuning Emas) */}
+      <header className="sticky top-0 z-40 border-b-2 border-gold bg-gradient-to-r from-royal to-royal-mid text-white shadow-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-gold bg-white/10">
+              <BookOpenCheck size={20} className="text-gold-soft" />
+            </span>
+            <div>
+              <h1 className="font-display text-lg font-extrabold leading-tight sm:text-xl">
+                Dashboard <span className="text-gold-soft">Cikgu BICARA</span>
+              </h1>
+              <p className="text-[11px] font-medium text-white/80">
+                Semakan Markah, Ujian Bertutur &amp; Maklum Balas Murid
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {cikgu && (
+              <div className="hidden text-right sm:block">
+                <p className="text-xs font-extrabold text-white">{cikgu.nama}</p>
+                <p className="text-[11px] text-gold-soft/90">{cikgu.sekolah}</p>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={keluar}
+              className="flex items-center gap-1.5 rounded-xl border border-gold/60 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-gold hover:text-royal-night"
+            >
+              <LogOut size={14} /> Keluar
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        {/* 4 Kad Statistik Utama */}
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: 'Jumlah Murid', nilai: String(jumlahMurid), ikon: Users, aksen: 'bg-royal text-gold-soft' },
+            { label: 'Ujian Bertutur Dihantar', nilai: String(rekodBertutur.length), ikon: Mic, aksen: 'bg-adventure text-white' },
+            { label: 'Menunggu Semakan', nilai: String(menungguSemakan), ikon: Clock, aksen: 'bg-gold text-royal-night' },
+            { label: 'Purata Markah', nilai: `${purataMarkah}%`, ikon: Award, aksen: 'bg-royal-mid text-gold-soft' },
+          ].map((k) => (
+            <div
+              key={k.label}
+              className="flex items-center gap-3.5 rounded-2xl border-2 border-parchment-border bg-white p-4 shadow-sm"
+            >
+              <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', k.aksen)}>
+                <k.ikon size={20} />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-ink-soft">{k.label}</p>
+                <p className="font-display text-2xl font-extrabold text-ink">{k.nilai}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* Susun Atur 2 Lajur: Senarai Murid (Kiri) + Semakan & Feedback (Kanan) */}
+        <section className="mt-6 grid gap-6 lg:grid-cols-12">
+          {/* Lajur Kiri: Senarai Rekod Murid */}
+          <div className="flex flex-col rounded-3xl border-2 border-parchment-border bg-white p-4 shadow-sm lg:col-span-5">
+            <div className="flex items-center justify-between gap-2 pb-3">
+              <h2 className="font-display text-lg font-extrabold text-ink">
+                Senarai Markah &amp; Ujian Murid
+              </h2>
+              <span className="rounded-full bg-parchment px-2.5 py-0.5 text-xs font-bold text-adventure">
+                {senaraiTapis.length} rekod
+              </span>
+            </div>
+
+            {/* Carian */}
+            <label className="flex items-center gap-2 rounded-xl border border-parchment-border bg-parchment px-3 py-2 focus-within:border-adventure">
+              <Search size={15} className="text-ink-soft" />
+              <input
+                value={carian}
+                onChange={(e) => setCarian(e.target.value)}
+                placeholder="Cari nama murid, kelas atau tema (cth: T1)..."
+                className="w-full bg-transparent text-xs text-ink outline-none placeholder:text-ink-soft/60"
+              />
+            </label>
+
+            {/* Penapis status */}
+            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-parchment p-1">
+              {(
+                [
+                  { id: 'semua', label: 'Semua' },
+                  { id: 'belum', label: 'Belum Disemak' },
+                  { id: 'sudah', label: 'Sudah Disemak' },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setPenapis(t.id)}
+                  className={cn(
+                    'rounded-lg py-1.5 text-[11px] font-extrabold transition',
+                    penapis === t.id
+                      ? 'bg-royal text-gold-soft shadow-xs'
+                      : 'text-ink-soft hover:text-ink',
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Senarai kad murid */}
+            <div className="mt-3 max-h-[600px] space-y-2.5 overflow-y-auto pr-1">
+              {senaraiTapis.length === 0 ? (
+                <p className="py-10 text-center text-xs font-semibold text-ink-soft">
+                  Tiada rekod murid sepadan dengan carian anda.
+                </p>
+              ) : (
+                senaraiTapis.map((r) => {
+                  const aktif = rekodAktif?.id === r.id;
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setRekodDipilihId(r.id)}
+                      className={cn(
+                        'w-full rounded-2xl border-2 p-3.5 text-left transition',
+                        aktif
+                          ? 'border-gold bg-[#EFF6FF] shadow-md'
+                          : 'border-parchment-border bg-white hover:border-adventure/40',
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-display text-sm font-extrabold text-ink">
+                            {r.namaMurid}
+                          </p>
+                          <p className="text-[11px] font-semibold text-ink-soft">
+                            {r.kelas} · {r.temaKod} — {r.tajukSoalan}
+                          </p>
+                        </div>
+                        <span className="rounded-xl bg-royal px-2.5 py-1 font-display text-sm font-extrabold text-gold-soft">
+                          {r.markahAkhir}%
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
+                            {Array.from({ length: 3 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                size={12}
+                                className={
+                                  i < r.bintang
+                                    ? 'fill-gold text-gold'
+                                    : 'text-slate-300'
+                                }
+                              />
+                            ))}
+                          </span>
+                          {typeof r.markahKuiz === 'number' && (
+                            <span className="rounded-md bg-parchment px-2 py-0.5 font-bold text-adventure">
+                              Kuiz: {r.markahKuiz}%
+                            </span>
+                          )}
+                        </div>
+
+                        {r.maklumBalasCikgu ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                            <CheckCircle2 size={11} /> Sudah Disemak
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800">
+                            <Clock size={11} /> Menunggu Feedback
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* Lajur Kanan: Butiran Ujian Bertutur & Borang Maklum Balas */}
+          <div className="rounded-3xl border-2 border-parchment-border bg-white p-5 shadow-sm lg:col-span-7">
+            {!rekodAktif ? (
+              <div className="flex h-full items-center justify-center py-20 text-sm text-ink-soft">
+                Pilih seorang murid di sebelah kiri untuk menyemak markah dan transkrip ujian bertutur.
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {/* Pengepala Murid */}
+                <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border-2 border-gold bg-gradient-to-r from-royal to-royal-mid p-4 text-white">
+                  <div>
+                    <span className="inline-block rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-royal-night">
+                      {rekodAktif.temaKod} · {rekodAktif.kelas}
+                    </span>
+                    <h3 className="mt-1.5 font-display text-xl font-extrabold">
+                      {rekodAktif.namaMurid}
+                    </h3>
+                    <p className="text-xs text-white/85">{rekodAktif.tajukSoalan}</p>
+                    <p className="mt-1 text-[11px] text-gold-soft/90">
+                      Dihantar pada: {rekodAktif.tarikh}
+                    </p>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="font-display text-3xl font-extrabold text-gold-soft">
+                      {rekodAktif.markahAkhir}%
+                    </p>
+                    <p className="text-xs font-bold text-white/90">{rekodAktif.gelaran}</p>
+                    {typeof rekodAktif.markahKuiz === 'number' && (
+                      <p className="mt-1 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-bold">
+                        Markah Kuiz: {rekodAktif.markahKuiz}%
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Pecahan Markah Rubrik */}
+                <div>
+                  <h4 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-soft">
+                    Pecahan Markah Rubrik Bertutur
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    {[
+                      { label: 'Struktur BICARA', nilai: rekodAktif.pecahan.struktur, maks: 40 },
+                      { label: 'Penanda Wacana', nilai: rekodAktif.pecahan.wacana, maks: 20 },
+                      { label: 'Isi & Kosa Kata', nilai: rekodAktif.pecahan.isi, maks: 25 },
+                      { label: 'Kelancaran', nilai: rekodAktif.pecahan.kelancaran, maks: 15 },
+                    ].map((p) => (
+                      <div
+                        key={p.label}
+                        className="rounded-xl border border-parchment-border bg-parchment p-3 text-center"
+                      >
+                        <p className="text-[11px] font-semibold text-ink-soft">{p.label}</p>
+                        <p className="mt-1 font-display text-lg font-extrabold text-royal">
+                          {p.nilai}
+                          <span className="text-xs font-semibold text-ink-soft">/{p.maks}</span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Transkrip Penuh B-I-C-A-R-A */}
+                <div>
+                  <h4 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-soft">
+                    <Mic size={14} className="text-adventure" /> Transkrip Ujian Bertutur (B-I-C-A-R-A)
+                  </h4>
+                  <div className="space-y-2 rounded-2xl border border-parchment-border bg-parchment/70 p-3.5">
+                    {URUTAN_LANGKAH.map((kod) => {
+                      const info = formulaByKod[kod];
+                      const teks = rekodAktif.transkripLangkah[kod];
+                      return (
+                        <div
+                          key={kod}
+                          className="flex items-start gap-2.5 rounded-xl border border-parchment-border bg-white p-2.5"
+                        >
+                          <span
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-xs font-extrabold text-white"
+                            style={{ backgroundColor: info?.warna ?? '#0D47A1' }}
+                          >
+                            {info?.huruf ?? kod}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[11px] font-extrabold text-ink-soft">
+                              {info?.nama ?? kod}
+                            </p>
+                            {teks ? (
+                              <p className="mt-0.5 text-xs leading-relaxed text-ink">{teks}</p>
+                            ) : (
+                              <p className="mt-0.5 text-xs italic text-slate-400">
+                                (Tiada rakaman transkrip bagi langkah ini)
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Borang Hantar Maklum Balas (Feedback) */}
+                <div className="rounded-2xl border-2 border-gold bg-[#FEFCE8] p-4">
+                  <h4 className="flex items-center gap-1.5 font-display text-sm font-extrabold text-royal">
+                    <MessageSquareText size={16} className="text-adventure" /> Hantar Maklum Balas (Feedback) kepada Murid
+                  </h4>
+
+                  {/* Cip ulasan pantas */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {ULASAN_PANTAS.map((u) => (
+                      <button
+                        key={u}
+                        type="button"
+                        onClick={() => setDrafUlasan(u)}
+                        className="rounded-full border border-parchment-border bg-white px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-adventure hover:bg-parchment"
+                      >
+                        + {u.slice(0, 42)}…
+                      </button>
+                    ))}
+                  </div>
+
+                  <textarea
+                    rows={3}
+                    value={drafUlasan}
+                    onChange={(e) => setDrafUlasan(e.target.value)}
+                    placeholder="Tulis ulasan, pujian atau cadangan penambahbaikan untuk murid ini..."
+                    className="mt-3 w-full rounded-xl border border-parchment-border bg-white p-3 text-xs leading-relaxed text-ink outline-none focus:border-adventure"
+                  />
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-semibold text-ink-soft">
+                      {notisHantar ? (
+                        <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                          <CheckCircle2 size={14} /> Maklum balas berjaya dihantar kepada {rekodAktif.namaMurid}!
+                        </span>
+                      ) : rekodAktif.maklumBalasCikgu ? (
+                        <span>
+                          Terakhir dikemas kini oleh <strong>{rekodAktif.maklumBalasCikgu.namaCikgu}</strong> ({rekodAktif.maklumBalasCikgu.tarikh})
+                        </span>
+                      ) : (
+                        <span>Murid akan menerima notifikasi ini di Dashboard Peta BICARA.</span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!drafUlasan.trim()}
+                      onClick={simpanFeedback}
+                      className="inline-flex items-center gap-1.5 rounded-xl border-2 border-gold bg-royal px-4 py-2 text-xs font-extrabold text-white shadow transition hover:bg-adventure-dark disabled:opacity-40"
+                    >
+                      <Send size={14} className="text-gold-soft" />
+                      {rekodAktif.maklumBalasCikgu ? 'Kemas Kini Feedback' : 'Hantar Feedback'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

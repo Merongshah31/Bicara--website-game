@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   BICARA — Token Reka Bentuk (Design Tokens)
+   Selaras AGENT.md §2 & PRD.md §3
+   ============================================================ */
+@theme {
+  /* Tema Utama Laman — Biru & Kuning BICARA */
+  --color-parchment: #eff6ff;
+  --color-parchment-card: #ffffff;
+  --color-parchment-border: #bfdbfe;
+  --color-ink: #0a2558;
+  --color-ink-soft: #3b598a;
+
+  /* Butang CTA Utama — Biru Diraja & Kuning Emas */
+  --color-adventure: #0d47a1;
+  --color-adventure-dark: #073275;
+  --color-gold: #f5b727;
+  --color-gold-soft: #ffd84d;
+
+  /* Panel Jenama Auth — Gradien Biru */
+  --color-ocean: #073b8c;
+  --color-forest: #1565c0;
+
+  /* Studio Permainan — Biru Diraja + Aura Emas */
+  --color-royal: #073b8c;
+  --color-royal-mid: #0d47a1;
+  --color-royal-deep: #073a8b;
+  --color-royal-night: #041f4d;
+
+  /* Panel Skrip Pertuturan */
+  --color-script-panel: #092154;
+  --color-script-panel-2: #0e347a;
+  --color-gold-frame: #f7c636;
+
+  /* Identiti Warna Formula B-I-C-A-R-A */
+  --color-step-b: #e63946;
+  --color-step-i: #f6b91a;
+  --color-step-c: #1d84e5;
+  --color-step-a1: #8b3dff;
+  --color-step-r: #f5931e;
+  --color-step-a2: #23b26d;
+
+  --font-display: 'Baloo 2', 'Poppins', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+
+  --animate-float: float 3.2s ease-in-out infinite;
+  --animate-pulse-ring: pulseRing 1.6s ease-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-drift: drift 26s linear infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -160% 0;
+  }
+  100% {
+    background-position: 260% 0;
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translateX(-6%);
+  }
+  100% {
+    transform: translateX(106%);
+  }
+}
+
+/* ============================================================
+   Asas
+   ============================================================ */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-parchment);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   Utiliti Tersuai
+   ============================================================ */
+@utility parchment-card {
+  background-color: var(--color-parchment-card);
+  border: 1.5px solid var(--color-parchment-border);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 30px -18px rgba(7, 59, 140, 0.25);
+}
+
+@utility ribbon-shine {
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  background-size: 220% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Skrol bar studio (biru diraja) */
+.studio-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.studio-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(247, 198, 54, 0.55);
+  border-radius: 999px;
+}
+
+/* Hormati tetapan pengurangan gerakan pengguna (aksesibiliti) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,721 @@
+{
+  "meta": {
+    "namaPermainan": "Permainan Interaktif BICARA",
+    "slogan": "Dari Idea, Lahir Bicara",
+    "sasaran": "Tingkatan 4 & Tingkatan 5",
+    "formula": [
+      { "kod": "B1", "huruf": "B", "nama": "Beri Pendapat", "warna": "#E63946", "avatar": "/assets/avatars/cutout_B.png", "frasaBantu": ["Pada pendapat saya,", "Pada pandangan saya,", "Pada hemat saya,", "Saya bersetuju dengan pandangan calon"] },
+      { "kod": "I", "huruf": "I", "nama": "Idea Utama", "warna": "#F6B91A", "avatar": "/assets/avatars/cutout_I.png", "frasaBantu": ["Setiap individu perlulah", "Pihak sekolah hendaklah", "Masyarakat perlu"] },
+      { "kod": "C", "huruf": "C", "nama": "Contoh", "warna": "#1D84E5", "avatar": "/assets/avatars/cutout_C.png", "frasaBantu": ["Sebagai contoh,", "Contohnya,", "Misalnya,"] },
+      { "kod": "A1", "huruf": "A", "nama": "Alasan", "warna": "#8B3DFF", "avatar": "/assets/avatars/cutout_A.png", "frasaBantu": ["Hal ini demikian kerana", "Hal ini penting kerana", "Keadaan ini berlaku kerana"] },
+      { "kod": "R", "huruf": "R", "nama": "Rumusan", "warna": "#F5931E", "avatar": "/assets/avatars/cutout_R.png", "frasaBantu": ["Jelaslah bahawa", "Tegasnya,", "Tuntasnya,", "Kesimpulannya,"] },
+      { "kod": "A2", "huruf": "A", "nama": "Ayat Penghubung", "warna": "#23B26D", "avatar": "/assets/avatars/cutout_A.png", "frasaBantu": ["Calon B, selain..., apakah...?", "Sebagai penutup perbincangan,"] }
+    ]
+  },
+  "senaraiTema": [
+    {
+      "id": "tema-1",
+      "kodPin": "T1",
+      "namaTema": "TEMA 1: KESIHATAN DAN KEBERSIHAN",
+      "lokasiPeta": "Hutan Rimba",
+      "koordinatPeta": { "xPercent": 24, "yPercent": 30 },
+      "soalan": [
+        {
+          "id": "t1-s1",
+          "nomborSoalan": 1,
+          "aras": "rendah",
+          "labelAras": "Aras Rendah",
+          "tajukRingkas": "Langkah Pencegahan Penyakit Berjangkit",
+          "soalan": "Apakah langkah-langkah yang boleh dilakukan oleh seseorang individu untuk mengelakkan penyakit berjangkit?",
+          "kehendakSoalan": "Nyatakan langkah-langkah pencegahan penyakit berjangkit yang boleh diamalkan oleh seseorang individu berserta contoh dan alasan yang sesuai.",
+          "kosaKata": ["penyakit berjangkit", "sistem imun", "titisan pernafasan", "vektor pembawa penyakit", "pemeriksaan awal"],
+          "senaraiIsi": [
+            {
+              "id": "t1-s1-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Menjaga kebersihan diri",
+              "kataKunci": ["kebersihan diri", "mandi", "mencuci tangan", "sabun", "menghapuskan kuman"],
+              "langkah": {
+                "B1": "Pada pendapat saya, menjaga kebersihan diri merupakan langkah utama untuk mengelakkan penyakit berjangkit.",
+                "I": "Setiap individu perlulah mengamalkan kebersihan diri dalam kehidupan seharian.",
+                "C": "Contohnya, kita perlu mandi sekurang-kurangnya dua kali sehari, menggosok gigi dan mencuci tangan menggunakan sabun.",
+                "A1": "Hal ini demikian kerana amalan tersebut dapat menghapuskan kuman yang terdapat pada tubuh badan.",
+                "R": "Jelaslah bahawa kebersihan diri penting untuk melindungi kesihatan.",
+                "A2": "Calon B, selain menjaga kebersihan diri, apakah amalan lain yang boleh dilakukan untuk mengelakkan penyakit berjangkit?"
+              }
+            },
+            {
+              "id": "t1-s1-i2",
+              "calon": "Calon B",
+              "tajukIsi": "Mengamalkan pemakanan seimbang",
+              "kataKunci": ["pemakanan seimbang", "berkhasiat", "sayur-sayuran", "buah-buahan", "sistem imun"],
+              "langkah": {
+                "B1": "Terima kasih, calon A. Pada pandangan saya, kita juga perlu mengamalkan pemakanan seimbang untuk menjaga kesihatan tubuh badan.",
+                "I": "Setiap individu hendaklah mengambil makanan yang berkhasiat dan mengandungi nutrien yang mencukupi.",
+                "C": "Misalnya, kita boleh mengambil sayur-sayuran, buah-buahan, ikan dan makanan yang kaya dengan vitamin.",
+                "A1": "Hal ini penting kerana pemakanan seimbang membantu mengekalkan fungsi sistem imun badan untuk melawan jangkitan.",
+                "R": "Tegasnya, pemakanan seimbang merupakan amalan penting untuk mengekalkan kesihatan.",
+                "A2": "Calon C, selain menjaga pemakanan, apakah langkah yang boleh dilakukan apabila seseorang mengalami gejala penyakit?"
+              }
+            },
+            {
+              "id": "t1-s1-i3",
+              "calon": "Calon C",
+              "tajukIsi": "Memakai pelitup muka ketika tidak sihat",
+              "kataKunci": ["pelitup muka", "gejala penyakit", "batuk", "tempat awam", "titisan pernafasan"],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan calon B. Pada pendapat saya, pemakaian pelitup muka juga penting untuk mengelakkan penularan penyakit.",
+                "I": "Individu yang mengalami gejala penyakit perlu memakai pelitup muka ketika berada di tempat awam.",
+                "C": "Contohnya, seseorang yang mengalami batuk dan selesema perlu memakai pelitup muka ketika menaiki pengangkutan awam atau berada di tempat yang sesak.",
+                "A1": "Hal ini dikatakan demikian kerana pelitup muka dapat mengurangkan penyebaran titisan pernafasan yang mungkin mengandungi kuman.",
+                "R": "Jelaslah bahawa pemakaian pelitup muka dapat membantu melindungi diri dan orang sekeliling.",
+                "A2": "Calon D, selain mengambil langkah pencegahan secara individu, bagaimana pula kita boleh mengelakkan penyakit melalui penjagaan persekitaran?"
+              }
+            },
+            {
+              "id": "t1-s1-i4",
+              "calon": "Calon D",
+              "tajukIsi": "Memastikan persekitaran sentiasa bersih",
+              "kataKunci": ["kebersihan persekitaran", "longkang", "tong sampah", "takungan air", "nyamuk Aedes"],
+              "langkah": {
+                "B1": "Terima kasih, calon C. Pada hemat saya, kebersihan persekitaran juga perlu diberikan perhatian untuk mengelakkan penyakit berjangkit.",
+                "I": "Kita perlulah memastikan kawasan rumah dan persekitaran bebas daripada sampah serta takungan air.",
+                "C": "Sebagai contoh, kita boleh membersihkan longkang, membuang sampah ke dalam tong sampah dan menghapuskan tempat pembiakan nyamuk.",
+                "A1": "Hal ini demikian kerana persekitaran yang kotor boleh menjadi tempat pembiakan vektor pembawa penyakit seperti nyamuk Aedes.",
+                "R": "Tuntasnya, persekitaran yang bersih dapat membantu mencegah penularan penyakit.",
+                "A2": "Calon A, selain menjaga kebersihan persekitaran, apakah kepentingan mendapatkan pemeriksaan kesihatan?"
+              }
+            },
+            {
+              "id": "t1-s1-i5",
+              "calon": "Calon E",
+              "tajukIsi": "Mendapatkan pemeriksaan kesihatan",
+              "kataKunci": ["pemeriksaan kesihatan", "demam berpanjangan", "klinik", "hospital", "rawatan segera"],
+              "langkah": {
+                "B1": "Pada pandangan saya, pemeriksaan kesihatan juga merupakan langkah penting untuk mencegah penyakit berjangkit.",
+                "I": "Setiap individu perlu mendapatkan pemeriksaan kesihatan dan rawatan apabila mengalami gejala penyakit.",
+                "C": "Misalnya, individu yang mengalami demam berpanjangan perlu mendapatkan pemeriksaan di klinik atau hospital.",
+                "A1": "Hal ini penting kerana pemeriksaan awal membolehkan penyakit dikenal pasti dan rawatan yang sesuai diberikan dengan segera.",
+                "R": "Kesimpulannya, pemeriksaan kesihatan dapat membantu melindungi kesejahteraan diri dan masyarakat.",
+                "A2": "Calon B, berdasarkan perbincangan kita, apakah amalan yang paling mudah untuk dimulakan oleh setiap individu bagi menjaga kesihatan?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t1-s2",
+          "nomborSoalan": 2,
+          "aras": "sederhana",
+          "labelAras": "Aras Sederhana",
+          "tajukRingkas": "Langkah Sekolah Memupuk Gaya Hidup Sihat",
+          "soalan": "Bincangkan langkah-langkah yang boleh dilakukan oleh pihak sekolah untuk memupuk amalan gaya hidup sihat dalam kalangan murid.",
+          "kehendakSoalan": "Huraikan usaha-usaha yang boleh dilaksanakan oleh pihak sekolah untuk membentuk budaya hidup sihat dalam kalangan murid berserta contoh dan alasan yang relevan.",
+          "kosaKata": ["kempen kesedaran", "senamrobik", "obesiti", "makanan berkhasiat", "kesihatan mental"],
+          "senaraiIsi": [
+            {
+              "id": "t1-s2-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Menganjurkan kempen kesedaran kesihatan",
+              "kataKunci": ["kempen kesedaran", "ceramah", "pameran kesihatan", "pengetahuan"],
+              "langkah": {
+                "B1": "Pada pendapat saya, pihak sekolah perlu menganjurkan kempen kesedaran kesihatan secara berkala untuk memupuk amalan gaya hidup sihat dalam kalangan murid.",
+                "I": "Kempen kesihatan dapat memberikan pendedahan kepada murid tentang kepentingan menjaga kesihatan.",
+                "C": "Sebagai contoh, pihak sekolah boleh mengadakan ceramah pemakanan seimbang, pameran kesihatan dan kempen pencegahan penyakit.",
+                "A1": "Hal ini demikian kerana program tersebut dapat meningkatkan pengetahuan dan kesedaran murid tentang amalan hidup sihat.",
+                "R": "Tegasnya, kempen kesedaran kesihatan merupakan pendekatan yang berkesan untuk mendidik murid.",
+                "A2": "Calon B, selain mengadakan kempen kesihatan, apakah aktiviti yang boleh dilakukan oleh pihak sekolah untuk meningkatkan kecergasan murid?"
+              }
+            },
+            {
+              "id": "t1-s2-i2",
+              "calon": "Calon B",
+              "tajukIsi": "Mengadakan aktiviti sukan dan rekreasi",
+              "kataKunci": ["sukan dan rekreasi", "aktiviti fizikal", "senamrobik", "kecergasan", "obesiti"],
+              "langkah": {
+                "B1": "Terima kasih, calon A. Pada pandangan saya, pihak sekolah juga perlu memperbanyak aktiviti sukan dan rekreasi.",
+                "I": "Pihak sekolah hendaklah menyediakan peluang kepada murid untuk melibatkan diri dalam aktiviti fizikal secara berkala.",
+                "C": "Misalnya, pihak sekolah boleh menganjurkan pertandingan sukan, senamrobik dan aktiviti kecergasan.",
+                "A1": "Hal ini penting kerana aktiviti fizikal dapat meningkatkan kecergasan tubuh badan serta mengurangkan risiko obesiti.",
+                "R": "Kesimpulannya, aktiviti sukan merupakan medium penting untuk membentuk murid yang sihat dan cergas.",
+                "A2": "Calon C, selain melakukan aktiviti fizikal, bagaimana pula pihak sekolah dapat membentuk tabiat pemakanan sihat dalam kalangan murid?"
+              }
+            },
+            {
+              "id": "t1-s2-i3",
+              "calon": "Calon C",
+              "tajukIsi": "Menyediakan makanan berkhasiat di kantin sekolah",
+              "kataKunci": ["kantin", "makanan berkhasiat", "nutrisi", "mengehadkan gula dan lemak"],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan calon B. Pada pendapat saya, pihak sekolah perlu memastikan makanan yang dijual di kantin berkhasiat dan seimbang.",
+                "I": "Pihak sekolah hendaklah menggalakkan penyediaan makanan yang memenuhi keperluan nutrisi murid.",
+                "C": "Contohnya, pihak kantin boleh menyediakan nasi, sayur-sayuran, buah-buahan dan air kosong serta mengehadkan makanan yang tinggi gula dan lemak.",
+                "A1": "Hal ini demikian kerana makanan berkhasiat membekalkan nutrien yang diperlukan untuk pertumbuhan dan perkembangan murid.",
+                "R": "Jelaslah bahawa penyediaan makanan sihat di kantin dapat membentuk tabiat pemakanan yang baik.",
+                "A2": "Calon D, selain menjaga pemakanan murid, apakah usaha pihak sekolah untuk memastikan persekitaran pembelajaran sentiasa bersih?"
+              }
+            },
+            {
+              "id": "t1-s2-i4",
+              "calon": "Calon D",
+              "tajukIsi": "Memastikan kebersihan persekitaran sekolah",
+              "kataKunci": ["persekitaran sekolah", "gotong-royong", "tong sampah", "kondusif"],
+              "langkah": {
+                "B1": "Terima kasih, calon C. Pada hemat saya, kebersihan persekitaran sekolah perlu sentiasa diberikan perhatian.",
+                "I": "Pihak sekolah hendaklah memastikan kawasan sekolah berada dalam keadaan bersih dan selamat.",
+                "C": "Sebagai contoh, pihak sekolah boleh mengadakan aktiviti gotong-royong, menyediakan tong sampah yang mencukupi dan memastikan tandas sentiasa bersih.",
+                "A1": "Hal ini penting kerana persekitaran yang bersih dapat mengurangkan risiko penularan penyakit serta mewujudkan suasana pembelajaran yang kondusif.",
+                "R": "Tuntasnya, kebersihan sekolah merupakan tanggungjawab bersama seluruh warga sekolah.",
+                "A2": "Calon A, selain kesihatan fizikal, apakah aspek kesihatan lain yang perlu diberikan perhatian oleh pihak sekolah?"
+              }
+            },
+            {
+              "id": "t1-s2-i5",
+              "calon": "Calon A",
+              "tajukIsi": "Memberikan pendidikan kesihatan mental",
+              "kataKunci": ["kesihatan mental", "pengurusan stres", "kaunseling", "mengurus emosi"],
+              "langkah": {
+                "B1": "Pada pandangan saya, pihak sekolah juga perlu memberikan perhatian terhadap kesihatan mental murid.",
+                "I": "Pendidikan berkaitan kesejahteraan emosi dan pengurusan tekanan perlu diterapkan kepada murid.",
+                "C": "Misalnya, pihak sekolah boleh mengadakan ceramah pengurusan stres, sesi kaunseling dan program motivasi.",
+                "A1": "Hal ini demikian kerana murid yang mempunyai kesihatan mental yang baik lebih berupaya mengurus emosi dan menghadapi cabaran pembelajaran.",
+                "R": "Konklusinya, kesihatan mental merupakan aspek penting dalam pembentukan gaya hidup sihat.",
+                "A2": "Calon B, berdasarkan perbincangan kita, sejauh manakah peranan pihak sekolah dapat mempengaruhi amalan gaya hidup sihat murid?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t1-s3",
+          "nomborSoalan": 3,
+          "aras": "tinggi",
+          "labelAras": "Aras Tinggi",
+          "tajukRingkas": "Faktor Pengabaian Amalan Hidup Sihat",
+          "soalan": "Kempen kesedaran kesihatan sering dilaksanakan, namun masih terdapat masyarakat yang mengabaikan amalan hidup sihat. Berikan pandangan anda tentang faktor-faktor yang menyebabkan keadaan ini berlaku.",
+          "kehendakSoalan": "Huraikan faktor-faktor yang menyebabkan masyarakat masih mengabaikan amalan gaya hidup sihat walaupun pelbagai kempen kesedaran kesihatan telah dilaksanakan. Jawapan perlu disertakan contoh dan alasan yang munasabah.",
+          "kosaKata": ["kesan jangka panjang", "kekangan masa", "pengaruh rakan sebaya", "maklumat tidak sahih", "disiplin diri"],
+          "senaraiIsi": [
+            {
+              "id": "t1-s3-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Kurangnya kesedaran tentang kepentingan menjaga kesihatan",
+              "kataKunci": ["kurangnya kesedaran", "merokok", "makanan segera", "kesan jangka panjang"],
+              "langkah": {
+                "B1": "Pada hemat saya, kurangnya kesedaran tentang kepentingan menjaga kesihatan merupakan faktor utama yang menyebabkan masyarakat mengabaikan amalan hidup sihat.",
+                "I": "Sesetengah individu masih tidak memahami kepentingan mengamalkan gaya hidup sihat dalam kehidupan seharian.",
+                "C": "Sebagai contoh, terdapat individu yang terus mengamalkan tabiat merokok, mengambil makanan segera dan tidak menjalani pemeriksaan kesihatan.",
+                "A1": "Keadaan ini berlaku kerana mereka kurang mengambil berat tentang kesan jangka panjang tabiat tersebut terhadap kesihatan diri.",
+                "R": "Jelaslah bahawa tahap kesedaran yang rendah menyebabkan masyarakat sukar mengubah amalan kehidupan ke arah yang lebih sihat.",
+                "A2": "Calon B, selain faktor kesedaran, adakah kesibukan menjalani kehidupan seharian turut menyebabkan masyarakat mengabaikan kesihatan?"
+              }
+            },
+            {
+              "id": "t1-s3-i2",
+              "calon": "Calon B",
+              "tajukIsi": "Kekangan masa akibat kesibukan bekerja",
+              "kataKunci": ["kesibukan bekerja", "jadual kerja padat", "tidak bersenam", "waktu rehat"],
+              "langkah": {
+                "B1": "Terima kasih, calon A. Pada pandangan saya, kesibukan bekerja turut menjadi faktor yang menyebabkan masyarakat mengabaikan penjagaan kesihatan.",
+                "I": "Tuntutan pekerjaan yang tinggi menyebabkan sesetengah individu tidak mempunyai masa yang mencukupi untuk mengamalkan gaya hidup sihat.",
+                "C": "Misalnya, golongan pekerja sering mengambil makanan segera, tidak bersenam dan mengabaikan waktu rehat kerana jadual kerja yang padat.",
+                "A1": "Hal ini demikian kerana mereka lebih mengutamakan tanggungjawab pekerjaan sehingga keperluan kesihatan diri diketepikan.",
+                "R": "Tegasnya, ketidakseimbangan antara pekerjaan dengan kehidupan peribadi boleh menjejaskan kesihatan seseorang.",
+                "A2": "Calon C, selain kesibukan bekerja, bagaimana pula pengaruh persekitaran sosial boleh mempengaruhi amalan kesihatan seseorang?"
+              }
+            },
+            {
+              "id": "t1-s3-i3",
+              "calon": "Calon C",
+              "tajukIsi": "Pengaruh rakan sebaya dan persekitaran sosial",
+              "kataKunci": ["rakan sebaya", "persekitaran sosial", "tabiat negatif", "diterima kelompok"],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan calon B. Pada pendapat saya, pengaruh rakan sebaya dan persekitaran sosial turut menyumbang kepada pengabaian amalan hidup sihat.",
+                "I": "Individu mudah terpengaruh dengan tabiat dan gaya hidup negatif yang diamalkan oleh kelompok sosial mereka.",
+                "C": "Contohnya, seseorang remaja mungkin mula merokok, mengambil makanan tidak berkhasiat atau mengamalkan gaya hidup tidak aktif kerana mengikut rakan-rakan.",
+                "A1": "Situasi ini berlaku kerana keinginan untuk diterima dalam sesuatu kelompok menyebabkan individu sanggup mengikut perlakuan orang lain tanpa mempertimbangkan kesannya.",
+                "R": "Kesimpulannya, pengaruh persekitaran sosial yang negatif boleh mendorong seseorang mengabaikan kesihatan diri.",
+                "A2": "Calon D, selain pengaruh rakan sebaya, adakah penyebaran maklumat di media sosial turut menjadi faktor yang mempengaruhi amalan kesihatan masyarakat?"
+              }
+            },
+            {
+              "id": "t1-s3-i4",
+              "calon": "Calon D",
+              "tajukIsi": "Penyebaran maklumat kesihatan yang tidak sahih",
+              "kataKunci": ["maklumat tidak sahih", "diet ekstrem", "media sosial", "nasihat pakar"],
+              "langkah": {
+                "B1": "Terima kasih, calon C. Pada hemat saya, penyebaran maklumat kesihatan yang tidak sahih turut menjadi faktor yang mempengaruhi amalan kesihatan masyarakat.",
+                "I": "Kurangnya kemahiran menilai kesahihan maklumat menyebabkan masyarakat mudah mempercayai dakwaan kesihatan yang mengelirukan.",
+                "C": "Sebagai contoh, terdapat individu yang mengikuti trend diet ekstrem atau mengambil produk kesihatan berdasarkan promosi media sosial tanpa mendapatkan nasihat pakar.",
+                "A1": "Hal ini demikian kerana maklumat yang tidak tepat boleh menyebabkan masyarakat membuat keputusan yang salah sehingga menjejaskan kesihatan mereka.",
+                "R": "Tuntasnya, penyebaran maklumat tidak sahih boleh menjadi penghalang kepada pembentukan masyarakat yang mengamalkan gaya hidup sihat.",
+                "A2": "Calon A, selain faktor luaran, adakah sikap individu sendiri turut menyebabkan amalan hidup sihat diabaikan?"
+              }
+            },
+            {
+              "id": "t1-s3-i5",
+              "calon": "Calon A",
+              "tajukIsi": "Kurangnya disiplin dan motivasi diri",
+              "kataKunci": ["disiplin", "motivasi diri", "komitmen", "berjaga malam"],
+              "langkah": {
+                "B1": "Ya, calon D. Pada pandangan saya, kelemahan disiplin dan motivasi diri merupakan faktor yang menyebabkan sesetengah masyarakat gagal mengekalkan amalan hidup sihat.",
+                "I": "Individu yang tidak mempunyai komitmen tinggi cenderung mengabaikan rutin penjagaan kesihatan.",
+                "C": "Misalnya, seseorang mungkin berhenti bersenam selepas beberapa hari, gagal mengawal pengambilan gula dan sering berjaga malam.",
+                "A1": "Keadaan ini berlaku kerana mereka tidak mempunyai kesungguhan untuk mengekalkan perubahan gaya hidup dalam jangka masa panjang.",
+                "R": "Jelaslah bahawa disiplin dan motivasi diri merupakan asas penting dalam membentuk amalan hidup sihat.",
+                "A2": "Sebagai penutup perbincangan, saya berharap agar setiap individu dapat mengambil tanggungjawab untuk menjaga kesihatan diri demi kesejahteraan bersama."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tema-2",
+      "kodPin": "T2",
+      "namaTema": "TEMA 2: JATI DIRI, PERPADUAN DAN KEWARGANEGARAAN",
+      "lokasiPeta": "Pergunungan",
+      "koordinatPeta": { "xPercent": 42, "yPercent": 11 },
+      "soalan": [
+        {
+          "id": "t2-s1",
+          "nomborSoalan": 1,
+          "aras": "rendah",
+          "labelAras": "Aras Rendah",
+          "tajukRingkas": "Faedah Amalan Rumah Terbuka",
+          "soalan": "Amalan rumah terbuka semasa musim perayaan membawa pelbagai faedah kepada masyarakat berbilang kaum di negara kita. Bincangkan faedah-faedah tersebut.",
+          "kehendakSoalan": "Nyatakan faedah rumah terbuka dan berikan contoh yang menunjukkan bagaimana masyarakat memperoleh faedah itu.",
+          "kosaKata": ["rumah terbuka", "masyarakat berbilang kaum", "adat tradisi", "salah faham", "bergotong-royong"],
+          "senaraiIsi": [
+            {
+              "id": "t2-s1-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Membuka peluang berkenalan",
+              "kataKunci": ["peluang berkenalan", "mengenali jiran", "duduk semeja", "persahabatan"],
+              "langkah": {
+                "B1": "Pada pendapat saya, rumah terbuka memberi kita peluang untuk mengenali jiran yang jarang kita temui.",
+                "I": "Tuan rumah boleh memperkenalkan tetamu yang belum mengenali satu sama lain.",
+                "C": "Contohnya, semasa rumah terbuka Hari Raya, tuan rumah mengajak keluarga yang baru berpindah duduk semeja dengan jiran sebelah.",
+                "A1": "Apabila duduk semeja, mereka lebih mudah memulakan perbualan.",
+                "R": "Jadi, perkenalan semasa rumah terbuka boleh menjadi permulaan sebuah persahabatan.",
+                "A2": "Calon B, selain mendapat kenalan baharu, apakah yang boleh kita pelajari sebagai tetamu?"
+              }
+            },
+            {
+              "id": "t2-s1-i2",
+              "calon": "Calon B",
+              "tajukIsi": "Memahami adat masyarakat lain",
+              "kataKunci": ["memahami adat", "bertanya", "sambutan Gawai", "menghormati adat"],
+              "langkah": {
+                "B1": "Terima kasih, calon A. Bagi saya, kita juga berpeluang mengenali adat keluarga yang kita kunjungi.",
+                "I": "Tetamu boleh bertanya kepada tuan rumah tentang makna sesuatu amalan.",
+                "C": "Misalnya, ketika mengunjungi rakan yang menyambut Gawai, kita boleh bertanya mengapa hasil tuaian begitu bermakna dalam sambutan keluarganya.",
+                "A1": "Melalui cerita tuan rumah sendiri, kita memahami sebab sesuatu tradisi dihargai.",
+                "R": "Dengan itu, kita lebih menghormati adat masyarakat lain.",
+                "A2": "Calon C, selain belajar tentang adat, bagaimana peluang untuk bertanya ini dapat mengelakkan salah faham?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t2-s2",
+          "nomborSoalan": 2,
+          "aras": "sederhana",
+          "labelAras": "Aras Sederhana",
+          "tajukRingkas": "Peranan Keluarga Membentuk Jati Diri",
+          "soalan": "Pembentukan jati diri generasi muda bermula dari rumah. Bincangkan peranan keluarga dalam membentuk jati diri generasi muda sebagai rakyat Malaysia.",
+          "kehendakSoalan": "Jelaskan tindakan keluarga dan kaitkan tindakan itu dengan nilai atau kesedaran yang terbentuk dalam diri anak.",
+          "kosaKata": ["jati diri", "bahasa kebangsaan", "warisan turun-temurun", "sejarah negara", "bertimbang rasa"],
+          "senaraiIsi": [
+            {
+              "id": "t2-s2-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Membiasakan penggunaan bahasa kebangsaan",
+              "kataKunci": ["bahasa kebangsaan", "bahasa Melayu", "jiran", "rasa bangga"],
+              "langkah": {
+                "B1": "Pada pendapat saya, keluarga boleh membantu anak menghargai bahasa yang menghubungkan kita sebagai rakyat Malaysia.",
+                "I": "Ibu bapa boleh membiasakan anak menggunakan bahasa Melayu ketika bergaul dengan masyarakat.",
+                "C": "Misalnya, apabila jiran yang berlainan bahasa ibunda datang berkunjung, ibu bapa memberi peluang kepada anak untuk menyambut mereka dan berbual dalam bahasa Melayu.",
+                "A1": "Anak mengalami sendiri bagaimana bahasa kebangsaan membolehkannya menjalin hubungan dengan orang lain.",
+                "R": "Pengalaman itu membina keyakinan dan rasa bangga untuk menggunakan bahasa kebangsaan.",
+                "A2": "Calon B, bagaimana pula keluarga boleh membantu anak mengenali asal usul mereka?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t2-s3",
+          "nomborSoalan": 3,
+          "aras": "tinggi",
+          "labelAras": "Aras Tinggi",
+          "tajukRingkas": "Sambutan Bulan Kebangsaan & Cinta Akan Negara",
+          "soalan": "Sambutan Bulan Kebangsaan sering dijadikan ukuran semangat cinta akan negara dalam kalangan generasi muda. Sejauh manakah penyertaan dalam sambutan tersebut mencerminkan semangat cinta akan negara? Bincangkan.",
+          "kehendakSoalan": "Pertimbangkan bila penyertaan menjadi bukti yang meyakinkan, apakah batas ukuran itu dan apakah bukti lain yang patut diambil kira.",
+          "kosaKata": ["inisiatif sendiri", "usaha sukarela", "penghayatan", "kehadiran wajib", "tanggungjawab berterusan"],
+          "senaraiIsi": [
+            {
+              "id": "t2-s3-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Inisiatif sendiri sebagai petunjuk",
+              "kataKunci": ["inisiatif sendiri", "menyumbang masa", "merakam kisah", "usaha sukarela"],
+              "langkah": {
+                "B1": "Pada pendapat saya, penyertaan boleh mencerminkan semangat cinta akan negara, terutamanya apabila murid mengambil inisiatif sendiri.",
+                "I": "Kesanggupan menyumbang masa dan tenaga menunjukkan bahawa sambutan itu bermakna baginya.",
+                "C": "Misalnya, sekumpulan murid menawarkan diri untuk merakam kisah penduduk tentang sambutan kemerdekaan di kampung mereka.",
+                "A1": "Mereka sanggup mencari bahan supaya pengalaman penduduk dapat dikongsi dengan generasi lain.",
+                "R": "Dalam keadaan ini, usaha sukarela menjadi petunjuk yang meyakinkan.",
+                "A2": "Calon B, selain usaha yang kita nampak, apakah lagi yang boleh menunjukkan penghayatan seseorang murid?"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tema-3",
+      "kodPin": "T3",
+      "namaTema": "TEMA 3: BUDAYA, WARISAN DAN PELANCONGAN",
+      "lokasiPeta": "Perkampungan",
+      "koordinatPeta": { "xPercent": 74, "yPercent": 22 },
+      "soalan": [
+        {
+          "id": "t3-s1",
+          "nomborSoalan": 1,
+          "aras": "rendah",
+          "labelAras": "Aras Rendah",
+          "tajukRingkas": "Tarikan Pelancongan Budaya",
+          "soalan": "Kepelbagaian budaya di Malaysia menjadi tarikan kepada pelancong. Bincangkan keistimewaan budaya tempatan yang dapat menarik kedatangan pelancong ke negara kita.",
+          "kehendakSoalan": "Kenal pasti unsur budaya tempatan dan nyatakan perkara menarik yang boleh dialami oleh pelancong.",
+          "kosaKata": ["makanan tradisional", "tarian ngajat", "bengkel batik", "seni bina tradisional", "rumah panjang"],
+          "senaraiIsi": [
+            {
+              "id": "t3-s1-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Kepelbagaian makanan tradisional",
+              "kataKunci": ["makanan tradisional", "mi kolok", "Sarawak", "cara penyediaan"],
+              "langkah": {
+                "B1": "Pada pendapat saya, makanan ialah antara perkara pertama yang ingin dicuba oleh pelancong apabila tiba di sesuatu tempat.",
+                "I": "Setiap daerah mempunyai hidangan yang menawarkan rasa dan cara penyediaan yang tersendiri.",
+                "C": "Misalnya, pelancong yang berkunjung ke Sarawak boleh menikmati mi kolok dan melihat sendiri cara peniaga menggaul mi sebelum dihidangkan.",
+                "A1": "Pengalaman itu membolehkan mereka menikmati hidangan sambil mengenali cara masyarakat setempat menyediakan makanan.",
+                "R": "Jadi, makanan tradisional memberi pelancong pengalaman yang berkait rapat dengan tempat yang dikunjungi.",
+                "A2": "Calon B, selain menikmati makanan, apakah kegiatan budaya yang menyeronokkan untuk ditonton?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t3-s2",
+          "nomborSoalan": 2,
+          "aras": "sederhana",
+          "labelAras": "Aras Sederhana",
+          "tajukRingkas": "Usaha Mempopularkan Permainan Tradisional",
+          "soalan": "Permainan tradisional merupakan warisan budaya yang wajar diwarisi oleh generasi muda. Bincangkan usaha pelbagai pihak untuk menggalakkan remaja bermain permainan tradisional.",
+          "kehendakSoalan": "Nyatakan pihak yang boleh bertindak, jelaskan usahanya dan terangkan bagaimana usaha itu mendorong remaja untuk bermain.",
+          "kosaKata": ["congkak", "batu seremban", "galah panjang", "bengkel gasing", "penggiat warisan"],
+          "senaraiIsi": [
+            {
+              "id": "t3-s2-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Keluarga memperkenalkan permainan di rumah",
+              "kataKunci": ["keluarga", "masa riadah", "congkak", "keyakinan"],
+              "langkah": {
+                "B1": "Pada pandangan saya, remaja lebih mudah mencuba permainan tradisional jika ada orang yang sudi mengajar mereka.",
+                "I": "Ahli keluarga boleh memperkenalkan permainan melalui masa riadah bersama.",
+                "C": "Contohnya, nenek boleh bermain congkak bersama cucunya dan menunjukkan cara mengagihkan buah congkak pada pusingan pertama.",
+                "A1": "Remaja dapat memahami peraturan sambil bermain dan terus bertanya jika tersilap langkah.",
+                "R": "Dengan bimbingan keluarga, remaja memperoleh keyakinan untuk bermain lagi.",
+                "A2": "Calon B, bagaimana pula sekolah boleh memberi peluang kepada murid yang belum pernah bermain di rumah?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t3-s3",
+          "nomborSoalan": 3,
+          "aras": "tinggi",
+          "labelAras": "Aras Tinggi",
+          "tajukRingkas": "Pelancongan dan Kelestarian Warisan",
+          "soalan": "Kegiatan pelancongan dikatakan dapat menjamin kelestarian warisan budaya tempatan. Sejauh manakah anda bersetuju dengan pernyataan ini? Bincangkan.",
+          "kehendakSoalan": "Nilai bagaimana pelancongan membantu warisan terus diamalkan, pertimbangkan keadaan yang boleh menjejaskannya dan nyatakan pendirian berserta alasan.",
+          "kosaKata": ["kelestarian warisan", "penganyam", "pewaris belia", "pengkomersialan", "tuan rumah"],
+          "senaraiIsi": [
+            {
+              "id": "t3-s3-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Pendapatan membantu penggiat meneruskan kemahiran",
+              "kataKunci": ["pendapatan", "hasil kraf", "bakul", "penganyam"],
+              "langkah": {
+                "B1": "Saya bersetuju bahawa pelancongan boleh membantu mengekalkan warisan, terutamanya apabila hasilnya sampai kepada penggiat tempatan.",
+                "I": "Pembelian hasil kraf memberi pendapatan kepada orang yang masih mengamalkan kemahiran tradisional.",
+                "C": "Apabila pelancong membeli bakul terus daripada penganyam, sebahagian hasil jualan boleh digunakan untuk mendapatkan bahan bagi menghasilkan bakul seterusnya.",
+                "A1": "Permintaan yang berterusan memberi penganyam sebab dan kemampuan untuk terus berkarya.",
+                "R": "Dari sudut ekonomi, pelancongan menyokong kelangsungan warisan apabila pembuatnya turut mendapat manfaat.",
+                "A2": "Calon B, jika jualan bakul meningkat tetapi hanya seorang penganyam mengetahui tekniknya, adakah warisan itu sudah terjamin?"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tema-4",
+      "kodPin": "T4",
+      "namaTema": "TEMA 4: ALAM SEKITAR DAN KELESTARIAN",
+      "lokasiPeta": "Tasik Biru",
+      "koordinatPeta": { "xPercent": 79, "yPercent": 45 },
+      "soalan": [
+        {
+          "id": "t4-s1",
+          "nomborSoalan": 1,
+          "aras": "rendah",
+          "labelAras": "Tahap Rendah",
+          "tajukRingkas": "Kepentingan Amalan Kitar Semula",
+          "soalan": "Jelaskan kepentingan amalan kitar semula dalam mewujudkan persekitaran yang lestari.",
+          "kehendakSoalan": "Calon dikehendaki menjelaskan kepentingan amalan kitar semula terhadap pemeliharaan alam sekitar dan kelestarian sumber semula jadi berserta contoh yang sesuai.",
+          "kosaKata": ["kitar semula", "sisa pepejal", "tapak pelupusan", "sumber semula jadi", "ekosistem"],
+          "senaraiIsi": [
+            {
+              "id": "t4-s1-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Mengurangkan jumlah sisa pepejal",
+              "kataKunci": ["sisa pepejal", "tapak pelupusan", "botol plastik", "tin aluminium"],
+              "langkah": {
+                "B1": "Pada pendapat saya, amalan kitar semula penting untuk mengurangkan jumlah sisa pepejal yang dibuang ke tapak pelupusan sampah.",
+                "I": "Bahan terbuang yang masih boleh digunakan semula perlu diasingkan dan dikitar semula.",
+                "C": "Contohnya, kertas, botol plastik, tin aluminium dan kotak boleh dikumpulkan untuk tujuan kitar semula.",
+                "A1": "Hal ini demikian kerana tindakan tersebut dapat mengurangkan lambakan sampah yang mencemarkan kawasan persekitaran.",
+                "R": "Jelaslah bahawa kitar semula dapat membantu mengurangkan masalah pembuangan sisa pepejal.",
+                "A2": "Calon B, selain mengurangkan jumlah sampah, apakah kepentingan lain amalan kitar semula terhadap alam sekitar?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t4-s2",
+          "nomborSoalan": 2,
+          "aras": "sederhana",
+          "labelAras": "Tahap Sederhana",
+          "tajukRingkas": "Mengurangkan Sumber Tenaga Tidak Boleh Diperbaharui",
+          "soalan": "Huraikan langkah-langkah yang boleh dilakukan untuk mengurangkan penggunaan sumber tenaga yang tidak boleh diperbaharui.",
+          "kehendakSoalan": "Calon dikehendaki menghuraikan usaha-usaha yang boleh dilaksanakan oleh individu, masyarakat, pihak kerajaan dan sektor berkaitan untuk mengurangkan kebergantungan terhadap sumber tenaga yang tidak boleh diperbaharui.",
+          "kosaKata": ["tenaga boleh diperbaharui", "panel solar", "bahan api fosil", "mentol LED", "pengangkutan awam"],
+          "senaraiIsi": [
+            {
+              "id": "t4-s2-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Menggalakkan penggunaan tenaga boleh diperbaharui",
+              "kataKunci": ["tenaga boleh diperbaharui", "panel solar", "tenaga elektrik", "bahan api fosil"],
+              "langkah": {
+                "B1": "Pada pendapat saya, langkah utama untuk mengurangkan penggunaan sumber tenaga yang tidak boleh diperbaharui adalah dengan menggalakkan penggunaan tenaga boleh diperbaharui.",
+                "I": "Kerajaan dan masyarakat perlu beralih kepada sumber tenaga alternatif yang lebih mesra alam.",
+                "C": "Contohnya, penggunaan panel solar di rumah, bangunan pejabat dan premis perniagaan boleh diperluas untuk menjana tenaga elektrik.",
+                "A1": "Hal ini demikian kerana tenaga solar merupakan sumber tenaga yang boleh diperbaharui dan dapat mengurangkan kebergantungan terhadap bahan api fosil.",
+                "R": "Jelaslah bahawa penggunaan tenaga boleh diperbaharui merupakan langkah penting untuk menjamin kelestarian tenaga.",
+                "A2": "Calon B, selain menggunakan tenaga alternatif, apakah amalan harian yang boleh dilakukan oleh masyarakat untuk menjimatkan tenaga?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t4-s3",
+          "nomborSoalan": 3,
+          "aras": "tinggi",
+          "labelAras": "Tahap Tinggi",
+          "tajukRingkas": "Peranan Semua Pihak Menangani Perubahan Iklim",
+          "soalan": "Perubahan iklim merupakan ancaman global yang memerlukan tindakan segera daripada semua pihak. Bincangkan peranan kerajaan, sektor swasta dan masyarakat dalam menangani isu tersebut.",
+          "kehendakSoalan": "Calon dikehendaki membincangkan peranan kerajaan, sektor swasta dan masyarakat dalam menangani perubahan iklim berserta contoh dan alasan yang relevan.",
+          "kosaKata": ["perubahan iklim", "gas rumah hijau", "rendah karbon", "tanggungjawab sosial korporat", "pemanasan global"],
+          "senaraiIsi": [
+            {
+              "id": "t4-s3-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Menggubal dasar dan memperkukuh penguatkuasaan undang-undang alam sekitar",
+              "kataKunci": ["penggubalan dasar", "penguatkuasaan", "pelepasan asap kilang", "gas rumah hijau"],
+              "langkah": {
+                "B1": "Pada pendapat saya, kerajaan memainkan peranan penting dalam menangani perubahan iklim melalui penggubalan dasar dan penguatkuasaan undang-undang alam sekitar.",
+                "I": "Kerajaan perlu menetapkan peraturan yang dapat mengawal pelepasan gas rumah hijau serta aktiviti yang merosakkan alam sekitar.",
+                "C": "Sebagai contoh, kerajaan boleh memperketat pemantauan pelepasan asap kilang, menguatkuasakan undang-undang terhadap pembakaran terbuka dan memperkenalkan dasar pembangunan rendah karbon.",
+                "A1": "Hal ini demikian kerana aktiviti perindustrian dan pembakaran bahan api fosil menyumbang kepada peningkatan gas rumah hijau yang menyebabkan pemanasan global.",
+                "R": "Jelaslah bahawa dasar yang tegas dan penguatkuasaan yang berkesan dapat membantu mengawal faktor penyumbang perubahan iklim.",
+                "A2": "Calon B, selain penguatkuasaan undang-undang, apakah usaha kerajaan untuk menggalakkan penggunaan teknologi yang lebih mesra alam?"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tema-5",
+      "kodPin": "T5",
+      "namaTema": "TEMA 5: EKONOMI, KEUSAHAWANAN DAN PENGURUSAN KEWANGAN",
+      "lokasiPeta": "Pelabuhan Dagang",
+      "koordinatPeta": { "xPercent": 16, "yPercent": 62 },
+      "soalan": [
+        {
+          "id": "t5-s1",
+          "nomborSoalan": 1,
+          "aras": "rendah",
+          "labelAras": "Aras Rendah",
+          "tajukRingkas": "Faedah Pembelian Barangan Keluaran Tempatan",
+          "soalan": "Pembelian barangan keluaran tempatan membawa pelbagai faedah kepada masyarakat. Bincangkan faedah-faedah tersebut.",
+          "kehendakSoalan": "Nyatakan siapa yang mendapat manfaat apabila masyarakat membeli barangan tempatan dan jelaskan manfaat yang diterima.",
+          "kosaKata": ["barangan tempatan", "pengusaha tempatan", "peluang pekerjaan", "khidmat selepas jualan", "kemahiran tradisional"],
+          "senaraiIsi": [
+            {
+              "id": "t5-s1-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Menjana pendapatan pengusaha tempatan",
+              "kataKunci": ["pendapatan", "pengusaha tempatan", "kek lapis", "menyara keluarga"],
+              "langkah": {
+                "B1": "Pada pendapat saya, orang yang paling awal menerima manfaat ialah pengusaha yang menghasilkan barangan tersebut.",
+                "I": "Pembelian pelanggan menjadi sumber pendapatan kepada pengusaha tempatan.",
+                "C": "Misalnya, apabila penduduk menempah kek lapis daripada pembuat kek di kawasan mereka, pengusaha itu memperoleh hasil jualan.",
+                "A1": "Selepas menampung kos bahan dan perbelanjaan perniagaan, keuntungan boleh digunakan untuk menyara keluarganya.",
+                "R": "Jadi, pilihan kita sebagai pembeli turut menyokong mata pencarian keluarga setempat.",
+                "A2": "Calon B, jika tempahan kek semakin banyak, siapakah lagi yang mungkin mendapat manfaat?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t5-s2",
+          "nomborSoalan": 2,
+          "aras": "sederhana",
+          "labelAras": "Aras Sederhana",
+          "tajukRingkas": "Persediaan Hari Keusahawanan Sekolah",
+          "soalan": "Hari Keusahawanan di sekolah memberi peluang kepada murid untuk merasai pengalaman berniaga. Bincangkan persediaan yang perlu dilakukan oleh murid sebelum memulakan jualan.",
+          "kehendakSoalan": "Cadangkan persediaan sebelum hari jualan dan terangkan bagaimana setiap persediaan membantu murid menjalankan perniagaan.",
+          "kosaKata": ["permintaan pelanggan", "modal", "menguji sampel", "promosi", "pembahagian tugas"],
+          "senaraiIsi": [
+            {
+              "id": "t5-s2-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Mengenal pasti permintaan pelanggan",
+              "kataKunci": ["permintaan pelanggan", "tinjauan awal", "penanda buku", "mengurangkan risiko"],
+              "langkah": {
+                "B1": "Pada pendapat saya, soalan pertama sebelum kita berniaga ialah siapakah yang mahu membeli produk kita.",
+                "I": "Murid perlu mengetahui minat dan kemampuan membeli bakal pelanggan.",
+                "C": "Sebelum menjual penanda buku, kumpulan kami boleh menunjukkan dua contoh rekaan kepada rakan sekolah dan bertanya rekaan yang diminati serta harga yang sanggup dibayar.",
+                "A1": "Maklum balas itu membantu kami memilih produk yang ada pembelinya dan menganggarkan jumlah yang perlu disediakan.",
+                "R": "Tinjauan awal mengurangkan risiko menghasilkan terlalu banyak barang yang sukar dijual.",
+                "A2": "Calon B, selepas mengetahui harga yang sanggup dibayar oleh rakan, bagaimana kita menentukan harga jualan yang sesuai?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t5-s3",
+          "nomborSoalan": 3,
+          "aras": "tinggi",
+          "labelAras": "Aras Tinggi",
+          "tajukRingkas": "Dompet Elektronik & Pengurusan Wang Saku Remaja",
+          "soalan": "Penggunaan dompet elektronik dikatakan dapat membantu remaja mengurus wang saku dengan lebih berhemah. Sejauh manakah anda bersetuju dengan pernyataan ini? Bincangkan.",
+          "kehendakSoalan": "Nilai keadaan yang menjadikan dompet elektronik berguna, pertimbangkan keadaan yang boleh mendorong pembaziran dan jelaskan pendirian anda.",
+          "kosaKata": ["dompet elektronik", "rekod transaksi", "corak belanja", "had tambah nilai", "baucar promosi"],
+          "senaraiIsi": [
+            {
+              "id": "t5-s3-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Rekod transaksi membantu mengenal pasti corak belanja",
+              "kataKunci": ["rekod transaksi", "sejarah transaksi", "corak belanja", "keputusan belanja"],
+              "langkah": {
+                "B1": "Saya bersetuju setakat remaja menggunakan rekod bayaran untuk menyemak perbelanjaan mereka.",
+                "I": "Sejarah transaksi memudahkan kita melihat berapa banyak wang yang sudah digunakan melalui dompet elektronik.",
+                "C": "Misalnya, empat pembelian minuman yang masing-masing berharga RM3 kelihatan kecil, tetapi apabila disemak bersama, jumlahnya sudah mencapai RM12.",
+                "A1": "Jumlah mingguan itu membantu kita memutuskan sama ada mahu mengurangkan pembelian minuman pada minggu berikutnya.",
+                "R": "Rekod digital berguna apabila kita menggunakannya untuk mengubah keputusan belanja.",
+                "A2": "Calon B, selain menyemak wang yang sudah dibelanjakan, bagaimana kita boleh merancang belanja lebih awal?"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tema-6",
+      "kodPin": "T6",
+      "namaTema": "TEMA 6: PENDIDIKAN DAN KERJAYA",
+      "lokasiPeta": "Gurun Timur",
+      "koordinatPeta": { "xPercent": 76, "yPercent": 68 },
+      "soalan": [
+        {
+          "id": "t6-s1",
+          "nomborSoalan": 1,
+          "aras": "rendah",
+          "labelAras": "Tahap Rendah",
+          "tajukRingkas": "Ciri-Ciri Murid Cemerlang",
+          "soalan": "Apakah ciri-ciri yang perlu dimiliki oleh seseorang murid untuk menjadi pelajar cemerlang?",
+          "kehendakSoalan": "Nyatakan ciri-ciri pelajar cemerlang serta berikan contoh dan alasan yang menunjukkan kepentingan ciri tersebut dalam kehidupan seseorang murid.",
+          "kosaKata": ["disiplin diri", "tidak berputus asa", "pengurusan masa", "minat membaca", "sahsiah terpuji"],
+          "senaraiIsi": [
+            {
+              "id": "t6-s1-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Mempunyai disiplin diri yang tinggi",
+              "kataKunci": ["disiplin diri", "peraturan sekolah", "tepat pada waktunya", "kerja rumah"],
+              "langkah": {
+                "B1": "Pada pendapat saya, seseorang murid perlu mempunyai disiplin diri yang tinggi untuk mencapai kecemerlangan dalam pelajaran.",
+                "I": "Murid hendaklah mematuhi peraturan sekolah dan mengamalkan sikap bertanggungjawab terhadap tugas yang diberikan.",
+                "C": "Contohnya, murid datang ke sekolah tepat pada waktunya, menyiapkan kerja rumah dan mematuhi arahan guru.",
+                "A1": "Hal ini demikian kerana disiplin diri dapat membentuk sikap yang teratur dan membantu murid memberikan tumpuan terhadap pembelajaran.",
+                "R": "Jelaslah bahawa disiplin diri merupakan asas penting untuk melahirkan pelajar cemerlang.",
+                "A2": "Calon B, selain mempunyai disiplin diri, apakah sikap lain yang perlu diamalkan oleh seseorang murid?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t6-s2",
+          "nomborSoalan": 2,
+          "aras": "sederhana",
+          "labelAras": "Tahap Sederhana",
+          "tajukRingkas": "Kepentingan Penguasaan Kemahiran Digital",
+          "soalan": "Jelaskan kepentingan penguasaan kemahiran digital dalam menghadapi cabaran pekerjaan masa kini.",
+          "kehendakSoalan": "Huraikan kepentingan kemahiran digital kepada individu dalam meningkatkan keupayaan diri, produktiviti dan kebolehpasaran dalam dunia pekerjaan.",
+          "kosaKata": ["kemahiran digital", "kebolehpasaran graduan", "produktiviti", "kecerdasan buatan", "e-dagang"],
+          "senaraiIsi": [
+            {
+              "id": "t6-s2-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Meningkatkan kebolehpasaran graduan",
+              "kataKunci": ["kebolehpasaran", "perisian komputer", "pengurusan data", "daya saing"],
+              "langkah": {
+                "B1": "Pada pendapat saya, penguasaan kemahiran digital penting untuk meningkatkan kebolehpasaran seseorang individu dalam dunia pekerjaan.",
+                "I": "Individu yang mempunyai kemahiran digital lebih berpotensi memenuhi keperluan majikan dalam pelbagai sektor pekerjaan.",
+                "C": "Sebagai contoh, graduan yang mahir menggunakan perisian komputer, aplikasi pengurusan data dan platform komunikasi digital mempunyai kelebihan ketika memohon pekerjaan.",
+                "A1": "Hal ini demikian kerana kebanyakan organisasi masa kini memerlukan pekerja yang mampu menggunakan teknologi untuk melaksanakan tugasan harian.",
+                "R": "Jelaslah bahawa penguasaan kemahiran digital dapat meningkatkan daya saing individu dalam pasaran pekerjaan.",
+                "A2": "Calon B, selain meningkatkan peluang mendapatkan pekerjaan, apakah manfaat kemahiran digital terhadap produktiviti seseorang pekerja?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t6-s3",
+          "nomborSoalan": 3,
+          "aras": "tinggi",
+          "labelAras": "Tahap Tinggi",
+          "tajukRingkas": "Faktor Pengangguran Dalam Kalangan Graduan",
+          "soalan": "Pengangguran dalam kalangan graduan masih menjadi isu yang membimbangkan. Berikan pandangan anda tentang faktor-faktor yang menyebabkan keadaan ini berlaku.",
+          "kehendakSoalan": "Huraikan faktor-faktor yang menyebabkan graduan sukar mendapatkan pekerjaan selepas menamatkan pengajian berserta contoh dan alasan yang munasabah.",
+          "kosaKata": ["ketidakpadanan kelayakan", "kemahiran insaniah", "latihan industri", "memilih pekerjaan", "persaingan sengit"],
+          "senaraiIsi": [
+            {
+              "id": "t6-s3-i1",
+              "calon": "Calon A",
+              "tajukIsi": "Ketidakpadanan kelayakan akademik dengan keperluan industri",
+              "kataKunci": ["ketidakpadanan", "kelayakan akademik", "keperluan industri", "pengaturcaraan"],
+              "langkah": {
+                "B1": "Pada hemat saya, ketidakpadanan antara kelayakan akademik graduan dengan keperluan industri merupakan salah satu faktor yang menyebabkan pengangguran berlaku.",
+                "I": "Sesetengah graduan memiliki kelayakan akademik, tetapi bidang pengajian mereka tidak sepenuhnya selaras dengan keperluan pasaran pekerjaan.",
+                "C": "Sebagai contoh, terdapat graduan yang memohon pekerjaan dalam bidang teknologi maklumat tetapi tidak mempunyai pengetahuan khusus tentang pengaturcaraan atau analisis data yang diperlukan oleh majikan.",
+                "A1": "Hal ini demikian kerana majikan cenderung memilih calon yang mempunyai kelayakan dan pengetahuan yang bersesuaian dengan skop pekerjaan yang ditawarkan.",
+                "R": "Jelaslah bahawa ketidakpadanan kelayakan akademik dengan kehendak industri boleh menyukarkan graduan mendapatkan pekerjaan.",
+                "A2": "Calon B, selain ketidakpadanan kelayakan akademik, apakah kelemahan lain yang menyebabkan graduan kurang mendapat perhatian majikan?"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

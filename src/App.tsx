@@ -1,0 +1,129 @@
+/**
+ * App.tsx — Susunan laluan halaman awam vs dunia permainan.
+ * Selaras DEVELOPMENT.md §2 & PRD.md §3.
+ */
+import { useEffect, type ReactNode } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
+import { HomePage } from '@/pages/HomePage';
+import { AuthPage } from '@/pages/AuthPage';
+import { IslandDashboardPage } from '@/pages/IslandDashboardPage';
+import { KuizInteraktifPage } from '@/pages/KuizInteraktifPage';
+import { PermainanBicaraPage } from '@/pages/PermainanBicaraPage';
+import { IstanaJuaraPage } from '@/pages/IstanaJuaraPage';
+import { TeacherDashboardPage } from '@/pages/TeacherDashboardPage';
+import { AudioControlWidget } from '@/components/common/AudioControlWidget';
+import { useGameStore } from '@/store/useGameStore';
+import { useTeacherStore } from '@/store/useTeacherStore';
+
+/** Skrol ke atas apabila laluan berubah. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+  return null;
+}
+
+/** Halang laluan permainan sehingga pelajar log masuk / daftar. */
+function LaluanPermainan({ children }: { children: ReactNode }) {
+  const pelajar = useGameStore((s) => s.pelajar);
+  if (!pelajar) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+/** Halang laluan dashboard cikgu sehingga cikgu log masuk. */
+function LaluanCikgu({ children }: { children: ReactNode }) {
+  const cikgu = useTeacherStore((s) => s.cikgu);
+  if (!cikgu) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function HalamanTidakDijumpai() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-parchment px-4 text-center">
+      <h1 className="font-display text-6xl font-extrabold text-adventure">404</h1>
+      <p className="mt-3 text-ink-soft">Halaman yang anda cari tidak dijumpai.</p>
+      <a
+        href="/"
+        className="mt-6 rounded-2xl border border-gold bg-adventure px-6 py-3 text-sm font-bold text-white"
+      >
+        Kembali ke Laman Utama
+      </a>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <AudioControlWidget />
+      <Routes>
+        {/* Halaman awam & autentikasi */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/daftar" element={<AuthPage />} />
+
+        {/* Dunia permainan */}
+        <Route
+          path="/peta"
+          element={
+            <LaluanPermainan>
+              <IslandDashboardPage />
+            </LaluanPermainan>
+          }
+        />
+        <Route
+          path="/tema/:temaId/kuiz"
+          element={
+            <LaluanPermainan>
+              <KuizInteraktifPage />
+            </LaluanPermainan>
+          }
+        />
+        <Route
+          path="/permainan"
+          element={
+            <LaluanPermainan>
+              <PermainanBicaraPage />
+            </LaluanPermainan>
+          }
+        />
+        <Route
+          path="/percubaan"
+          element={
+            <LaluanPermainan>
+              <PermainanBicaraPage modPercubaan />
+            </LaluanPermainan>
+          }
+        />
+        <Route
+          path="/istana-juara"
+          element={
+            <LaluanPermainan>
+              <IstanaJuaraPage />
+            </LaluanPermainan>
+          }
+        />
+
+        {/* Portal Khas Cikgu */}
+        <Route
+          path="/cikgu"
+          element={
+            <LaluanCikgu>
+              <TeacherDashboardPage />
+            </LaluanCikgu>
+          }
+        />
+
+        <Route path="*" element={<HalamanTidakDijumpai />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
