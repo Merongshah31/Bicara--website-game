@@ -7,9 +7,11 @@ import {
   hantarMaklumBalasSupabase,
   logKeluarSupabase,
   muatSemuaRekodBertuturSupabase,
+  muatSenaraiMuridSupabase,
   simpanMarkahKuizKeRekodSupabase,
   simpanRekodBertuturSupabase,
   tandaSemuaDibacaSupabase,
+  type MuridBerdaftar,
 } from '@/lib/supabaseService';
 import type {
   BicaraStepKey,
@@ -58,6 +60,7 @@ interface SimpanKuizInput {
 
 interface TeacherState {
   cikgu: CikguProfile | null;
+  senaraiMurid: MuridBerdaftar[];
   rekodBertutur: RekodUjianBertutur[];
   sedangMuat: boolean;
   logMasukCikgu: (profil: CikguProfile) => void;
@@ -71,6 +74,7 @@ interface TeacherState {
 
 export const useTeacherStore = create<TeacherState>()((set) => ({
   cikgu: null,
+  senaraiMurid: [],
   rekodBertutur: [],
   sedangMuat: false,
 
@@ -83,8 +87,11 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
 
   muatRekodDariSupabase: async () => {
     set({ sedangMuat: true });
-    const rekod = await muatSemuaRekodBertuturSupabase();
-    set({ rekodBertutur: rekod, sedangMuat: false });
+    const [rekod, murid] = await Promise.all([
+      muatSemuaRekodBertuturSupabase(),
+      muatSenaraiMuridSupabase(),
+    ]);
+    set({ rekodBertutur: rekod, senaraiMurid: murid, sedangMuat: false });
   },
 
   simpanRekodBertutur: async (input) => {

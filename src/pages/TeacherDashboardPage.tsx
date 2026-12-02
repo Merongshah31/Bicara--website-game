@@ -16,6 +16,7 @@ import {
   LogOut,
   MessageSquareText,
   Mic,
+  RefreshCw,
   Search,
   Send,
   Star,
@@ -29,6 +30,7 @@ import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur } from '@/types/bicara';
 
 type PenapisStatus = 'semua' | 'belum' | 'sudah';
+type ModSenarai = 'murid' | 'rekod';
 
 const ULASAN_PANTAS = [
   'Tahniah! Susunan B-I-C-A-R-A sangat kemas dan jelas.',
@@ -40,7 +42,9 @@ const ULASAN_PANTAS = [
 export function TeacherDashboardPage() {
   const navigate = useNavigate();
   const cikgu = useTeacherStore((s) => s.cikgu);
+  const senaraiMurid = useTeacherStore((s) => s.senaraiMurid);
   const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
+  const sedangMuat = useTeacherStore((s) => s.sedangMuat);
   const logKeluarCikgu = useTeacherStore((s) => s.logKeluarCikgu);
   const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const hantarMaklumBalas = useTeacherStore((s) => s.hantarMaklumBalas);
@@ -50,11 +54,24 @@ export function TeacherDashboardPage() {
   }, [muatRekodDariSupabase]);
 
   const [carian, setCarian] = useState('');
+  const [modSenarai, setModSenarai] = useState<ModSenarai>('murid');
   const [penapis, setPenapis] = useState<PenapisStatus>('semua');
+  const [muridDipilihEmel, setMuridDipilihEmel] = useState<string>('');
   const [rekodDipilihId, setRekodDipilihId] = useState<string>(rekodBertutur[0]?.id ?? '');
   const [drafUlasan, setDrafUlasan] = useState('');
   const [notisHantar, setNotisHantar] = useState(false);
   const [bukaLeaderboard, setBukaLeaderboard] = useState(false);
+
+  const senaraiMuridTapis = useMemo(() => {
+    const q = carian.trim().toLowerCase();
+    if (!q) return senaraiMurid;
+    return senaraiMurid.filter(
+      (m) =>
+        m.nama.toLowerCase().includes(q) ||
+        m.kelas.toLowerCase().includes(q) ||
+        m.emel.toLowerCase().includes(q),
+    );
+  }, [senaraiMurid, carian]);
 
   const senaraiTapis = useMemo(() => {
     const q = carian.trim().toLowerCase();
@@ -85,10 +102,12 @@ export function TeacherDashboardPage() {
   }, [rekodAktif?.id, rekodAktif?.maklumBalasCikgu?.ulasan]);
 
   // Statistik ringkas
-  const jumlahMurid = useMemo(
-    () => new Set(rekodBertutur.map((r) => r.namaMurid.toLowerCase())).size,
-    [rekodBertutur],
-  );
+  const jumlahMurid = useMemo(() => {
+    const setKunci = new Set<string>();
+    senaraiMurid.forEach((m) => setKunci.add((m.emel || m.nama).toLowerCase()));
+    rekodBertutur.forEach((r) => setKunci.add((r.emelMurid || r.namaMurid).toLowerCase()));
+    return setKunci.size;
+  }, [senaraiMurid, rekodBertutur]);
   const menungguSemakan = useMemo(
     () => rekodBertutur.filter((r) => !r.maklumBalasCikgu).length,
     [rekodBertutur],
@@ -130,7 +149,17 @@ export function TeacherDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void muatRekodDariSupabase()}
+              disabled={sedangMuat}
+              title="Muat semula senarai murid & markah terkini"
+              className="flex items-center gap-1.5 rounded-xl border border-gold/60 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={sedangMuat ? 'animate-spin' : ''} />
+              <span className="hidden sm:inline">Muat Semula</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -184,15 +213,43 @@ export function TeacherDashboardPage() {
 
         {/* Susun Atur 2 Lajur: Senarai Murid (Kiri) + Semakan & Feedback (Kanan) */}
         <section className="mt-6 grid gap-6 lg:grid-cols-12">
-          {/* Lajur Kiri: Senarai Rekod Murid */}
+          {/* Lajur Kiri: Senarai Semua Murid & Rekod Ujian */}
           <div className="flex flex-col rounded-3xl border-2 border-parchment-border bg-white p-4 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between gap-2 pb-3">
               <h2 className="font-display text-lg font-extrabold text-ink">
-                Senarai Markah &amp; Ujian Murid
+                {modSenarai === 'murid' ? 'Semua Murid Berdaftar' : 'Senarai Markah & Ujian'}
               </h2>
               <span className="rounded-full bg-parchment px-2.5 py-0.5 text-xs font-bold text-adventure">
-                {senaraiTapis.length} rekod
+                {modSenarai === 'murid' ? `${senaraiMuridTapis.length} murid` : `${senaraiTapis.length} rekod`}
               </span>
+            </div>
+
+            {/* Penukar Tab Utama: Semua Murid vs Rekod Ujian */}
+            <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-xl bg-parchment p-1">
+              <button
+                type="button"
+                onClick={() => setModSenarai('murid')}
+                className={cn(
+                  'rounded-lg py-1.5 text-xs font-extrabold transition',
+                  modSenarai === 'murid'
+                    ? 'bg-royal text-gold-soft shadow-xs'
+                    : 'text-ink-soft hover:text-ink',
+                )}
+              >
+                👥 Semua Murid ({senaraiMurid.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setModSenarai('rekod')}
+                className={cn(
+                  'rounded-lg py-1.5 text-xs font-extrabold transition',
+                  modSenarai === 'rekod'
+                    ? 'bg-royal text-gold-soft shadow-xs'
+                    : 'text-ink-soft hover:text-ink',
+                )}
+              >
+                📝 Rekod Ujian ({rekodBertutur.length})
+              </button>
             </div>
 
             {/* Carian */}
@@ -201,108 +258,190 @@ export function TeacherDashboardPage() {
               <input
                 value={carian}
                 onChange={(e) => setCarian(e.target.value)}
-                placeholder="Cari nama murid, kelas atau tema (cth: T1)..."
+                placeholder={
+                  modSenarai === 'murid'
+                    ? 'Cari nama murid, kelas atau emel...'
+                    : 'Cari nama murid, kelas atau tema (cth: T1)...'
+                }
                 className="w-full bg-transparent text-xs text-ink outline-none placeholder:text-ink-soft/60"
               />
             </label>
 
-            {/* Penapis status */}
-            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-parchment p-1">
-              {(
-                [
-                  { id: 'semua', label: 'Semua' },
-                  { id: 'belum', label: 'Belum Disemak' },
-                  { id: 'sudah', label: 'Sudah Disemak' },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setPenapis(t.id)}
-                  className={cn(
-                    'rounded-lg py-1.5 text-[11px] font-extrabold transition',
-                    penapis === t.id
-                      ? 'bg-royal text-gold-soft shadow-xs'
-                      : 'text-ink-soft hover:text-ink',
-                  )}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            {modSenarai === 'murid' ? (
+              <div className="mt-3 max-h-[600px] space-y-2.5 overflow-y-auto pr-1">
+                {senaraiMuridTapis.length === 0 ? (
+                  <p className="py-10 text-center text-xs font-semibold text-ink-soft">
+                    Belum ada murid berdaftar yang sepadan.
+                  </p>
+                ) : (
+                  senaraiMuridTapis.map((m) => {
+                    const rekodMuridIni = rekodBertutur.filter(
+                      (r) =>
+                        (m.emel && r.emelMurid.toLowerCase() === m.emel.toLowerCase()) ||
+                        r.namaMurid.toLowerCase() === m.nama.toLowerCase(),
+                    );
+                    const rekodTerkini = rekodMuridIni[0];
+                    const aktif =
+                      (muridDipilihEmel && muridDipilihEmel === m.emel) ||
+                      (rekodTerkini && rekodAktif?.id === rekodTerkini.id);
 
-            {/* Senarai kad murid */}
-            <div className="mt-3 max-h-[600px] space-y-2.5 overflow-y-auto pr-1">
-              {senaraiTapis.length === 0 ? (
-                <p className="py-10 text-center text-xs font-semibold text-ink-soft">
-                  Tiada rekod murid sepadan dengan carian anda.
-                </p>
-              ) : (
-                senaraiTapis.map((r) => {
-                  const aktif = rekodAktif?.id === r.id;
-                  return (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => setRekodDipilihId(r.id)}
-                      className={cn(
-                        'w-full rounded-2xl border-2 p-3.5 text-left transition',
-                        aktif
-                          ? 'border-gold bg-[#EFF6FF] shadow-md'
-                          : 'border-parchment-border bg-white hover:border-adventure/40',
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="font-display text-sm font-extrabold text-ink">
-                            {r.namaMurid}
-                          </p>
-                          <p className="text-[11px] font-semibold text-ink-soft">
-                            {r.kelas} · {r.temaKod} — {r.tajukSoalan}
-                          </p>
-                        </div>
-                        <span className="rounded-xl bg-royal px-2.5 py-1 font-display text-sm font-extrabold text-gold-soft">
-                          {r.markahAkhir}%
-                        </span>
-                      </div>
-
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
-                            {Array.from({ length: 3 }).map((_, i) => (
-                              <Star
-                                key={i}
-                                size={12}
-                                className={
-                                  i < r.bintang
-                                    ? 'fill-gold text-gold'
-                                    : 'text-slate-300'
-                                }
-                              />
-                            ))}
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => {
+                          setMuridDipilihEmel(m.emel);
+                          if (rekodTerkini) setRekodDipilihId(rekodTerkini.id);
+                          else setRekodDipilihId('__TIADA__');
+                        }}
+                        className={cn(
+                          'w-full rounded-2xl border-2 p-3.5 text-left transition',
+                          aktif
+                            ? 'border-gold bg-[#EFF6FF] shadow-md'
+                            : 'border-parchment-border bg-white hover:border-adventure/40',
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate font-display text-sm font-extrabold text-ink">
+                              {m.nama}
+                            </p>
+                            <p className="truncate text-[11px] font-semibold text-ink-soft">
+                              {m.kelas} · {m.emel}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-xl bg-royal px-2.5 py-1 font-display text-xs font-extrabold text-gold-soft">
+                            {m.jumlahBintang} ★
                           </span>
-                          {typeof r.markahKuiz === 'number' && (
-                            <span className="rounded-md bg-parchment px-2 py-0.5 font-bold text-adventure">
-                              Kuiz: {r.markahKuiz}%
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="font-semibold text-ink-soft">
+                            {rekodMuridIni.length > 0
+                              ? `${rekodMuridIni.length} aktiviti dihantar`
+                              : 'Belum hantar kuiz / bertutur'}
+                          </span>
+                          {rekodTerkini ? (
+                            rekodTerkini.maklumBalasCikgu ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                                <CheckCircle2 size={11} /> Sudah Disemak
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800">
+                                <Clock size={11} /> Menunggu Feedback
+                              </span>
+                            )
+                          ) : (
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-bold text-slate-600">
+                              Akaun Aktif
                             </span>
                           )}
                         </div>
-
-                        {r.maklumBalasCikgu ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                            <CheckCircle2 size={11} /> Sudah Disemak
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800">
-                            <Clock size={11} /> Menunggu Feedback
-                          </span>
-                        )}
-                      </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            ) : (
+              <>
+                {/* Penapis status */}
+                <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-parchment p-1">
+                  {(
+                    [
+                      { id: 'semua', label: 'Semua' },
+                      { id: 'belum', label: 'Belum Disemak' },
+                      { id: 'sudah', label: 'Sudah Disemak' },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setPenapis(t.id)}
+                      className={cn(
+                        'rounded-lg py-1.5 text-[11px] font-extrabold transition',
+                        penapis === t.id
+                          ? 'bg-royal text-gold-soft shadow-xs'
+                          : 'text-ink-soft hover:text-ink',
+                      )}
+                    >
+                      {t.label}
                     </button>
-                  );
-                })
-              )}
-            </div>
+                  ))}
+                </div>
+
+                {/* Senarai kad rekod */}
+                <div className="mt-3 max-h-[600px] space-y-2.5 overflow-y-auto pr-1">
+                  {senaraiTapis.length === 0 ? (
+                    <p className="py-10 text-center text-xs font-semibold text-ink-soft">
+                      Tiada rekod murid sepadan dengan carian anda.
+                    </p>
+                  ) : (
+                    senaraiTapis.map((r) => {
+                      const aktif = rekodAktif?.id === r.id;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => setRekodDipilihId(r.id)}
+                          className={cn(
+                            'w-full rounded-2xl border-2 p-3.5 text-left transition',
+                            aktif
+                              ? 'border-gold bg-[#EFF6FF] shadow-md'
+                              : 'border-parchment-border bg-white hover:border-adventure/40',
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="font-display text-sm font-extrabold text-ink">
+                                {r.namaMurid}
+                              </p>
+                              <p className="text-[11px] font-semibold text-ink-soft">
+                                {r.kelas} · {r.temaKod} — {r.tajukSoalan}
+                              </p>
+                            </div>
+                            <span className="rounded-xl bg-royal px-2.5 py-1 font-display text-sm font-extrabold text-gold-soft">
+                              {r.markahAkhir}%
+                            </span>
+                          </div>
+
+                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
+                                {Array.from({ length: 3 }).map((_, i) => (
+                                  <Star
+                                    key={i}
+                                    size={12}
+                                    className={
+                                      i < r.bintang
+                                        ? 'fill-gold text-gold'
+                                        : 'text-slate-300'
+                                    }
+                                  />
+                                ))}
+                              </span>
+                              {typeof r.markahKuiz === 'number' && (
+                                <span className="rounded-md bg-parchment px-2 py-0.5 font-bold text-adventure">
+                                  Kuiz: {r.markahKuiz}%
+                                </span>
+                              )}
+                            </div>
+
+                            {r.maklumBalasCikgu ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                                <CheckCircle2 size={11} /> Sudah Disemak
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-800">
+                                <Clock size={11} /> Menunggu Feedback
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Lajur Kanan: Butiran Ujian Bertutur & Borang Maklum Balas */}

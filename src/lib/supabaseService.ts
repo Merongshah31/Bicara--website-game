@@ -20,6 +20,16 @@ export interface ProfilSupabase {
   emel: string;
 }
 
+export interface MuridBerdaftar {
+  id: string;
+  nama: string;
+  kelas: string;
+  emel: string;
+  jumlahBintang: number;
+  bilKuiz: number;
+  tarikhDaftar: string;
+}
+
 interface BarisRekodDb {
   id: string;
   user_id: string | null;
@@ -72,11 +82,11 @@ function petaBarisKeRekod(row: BarisRekodDb): RekodUjianBertutur {
     transkripLangkah: row.transkrip_langkah ?? {},
     maklumBalasCikgu: row.ulasan_cikgu
       ? {
-          ulasan: row.ulasan_cikgu,
-          namaCikgu: row.nama_cikgu ?? 'Cikgu BICARA',
-          tarikh: formatMasa(row.tarikh_ulasan),
-          dibacaMurid: row.dibaca_murid,
-        }
+        ulasan: row.ulasan_cikgu,
+        namaCikgu: row.nama_cikgu ?? 'Cikgu BICARA',
+        tarikh: formatMasa(row.tarikh_ulasan),
+        dibacaMurid: row.dibaca_murid,
+      }
       : undefined,
   };
 }
@@ -255,7 +265,47 @@ export async function simpanKemajuanSupabase(
 }
 
 /* ============================================================
-   3. Rekod Ujian Bertutur & Maklum Balas (speaking_submissions)
+   3. Senarai Semua Murid Berdaftar (profiles + student_progress)
+   ============================================================ */
+
+export async function muatSenaraiMuridSupabase(): Promise<MuridBerdaftar[]> {
+  const [{ data: profilData }, { data: progressData }] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('id, nama, kelas_atau_sekolah, emel, created_at')
+      .eq('peranan', 'murid')
+      .order('created_at', { ascending: false }),
+    supabase.from('student_progress').select('user_id, bintang, markah_kuiz'),
+  ]);
+
+  if (!profilData) return [];
+
+  const statMap = new Map<string, { bintang: number; bilKuiz: number }>();
+  for (const p of progressData ?? []) {
+    const uid = p.user_id as string;
+    const lama = statMap.get(uid) ?? { bintang: 0, bilKuiz: 0 };
+    statMap.set(uid, {
+      bintang: lama.bintang + Number(p.bintang ?? 0),
+      bilKuiz: lama.bilKuiz + (Number(p.markah_kuiz ?? 0) > 0 ? 1 : 0),
+    });
+  }
+
+  return profilData.map((row) => {
+    const st = statMap.get(row.id as string) ?? { bintang: 0, bilKuiz: 0 };
+    return {
+      id: row.id as string,
+      nama: (row.nama as string) || 'Pelajar BICARA',
+      kelas: (row.kelas_atau_sekolah as string) || '-',
+      emel: (row.emel as string) || '',
+      jumlahBintang: st.bintang,
+      bilKuiz: st.bilKuiz,
+      tarikhDaftar: formatMasa(row.created_at as string),
+    };
+  });
+}
+
+/* ============================================================
+   4. Rekod Ujian Bertutur & Maklum Balas (speaking_submissions)
    ============================================================ */
 
 export async function muatSemuaRekodBertuturSupabase(): Promise<RekodUjianBertutur[]> {
