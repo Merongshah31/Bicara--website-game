@@ -299,17 +299,43 @@ export async function simpanKemajuanSupabase(
   soalanId: string,
   bintang: Bintang,
   markahKuiz: number,
-): Promise<void> {
-  await supabase.from('student_progress').upsert(
-    {
-      user_id: userId,
-      soalan_id: soalanId,
-      bintang,
-      markah_kuiz: markahKuiz,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id,soalan_id' },
-  );
+): Promise<boolean> {
+  const baris = {
+    user_id: userId,
+    soalan_id: soalanId,
+    bintang,
+    markah_kuiz: markahKuiz,
+    updated_at: new Date().toISOString(),
+  };
+
+  // Cuba upsert (memerlukan kekangan unik pada user_id + soalan_id)
+  const cubaUpsert = await supabase
+    .from('student_progress')
+    .upsert(baris, { onConflict: 'user_id,soalan_id' });
+  if (!cubaUpsert.error) return true;
+
+  // Sandaran: kemas kini baris sedia ada, jika tiada masukkan baris baharu
+  const { data: sediaAda } = await supabase
+    .from('student_progress')
+    .select('user_id')
+    .eq('user_id', userId)
+    .eq('soalan_id', soalanId)
+    .maybeSingle();
+
+  const hasil = sediaAda
+    ? await supabase
+        .from('student_progress')
+        .update(baris)
+        .eq('user_id', userId)
+        .eq('soalan_id', soalanId)
+    : await supabase.from('student_progress').insert(baris);
+
+  if (hasil.error) {
+    // Jejak untuk diagnosis pembangun (data tetap selamat di cache setempat)
+    console.warn('[BICARA] Gagal simpan kemajuan ke Supabase:', hasil.error.message);
+    return false;
+  }
+  return true;
 }
 
 /* ============================================================

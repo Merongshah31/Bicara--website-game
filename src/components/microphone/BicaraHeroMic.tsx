@@ -171,7 +171,7 @@ export function BicaraHeroMic({
         </div>
       </div>
 
-      {/* 6 butang kapsul B-I-C-A-R-A */}
+      {/* 6 butang kapsul B-I-C-A-R-A — sentiasa BERWARNA mengikut identiti langkah */}
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
         {formulaSteps.map((step) => {
           const aktif = step.kod === langkahAktif;
@@ -181,16 +181,25 @@ export function BicaraHeroMic({
               key={step.kod}
               type="button"
               onClick={() => onPilihLangkah(step.kod)}
-              className={cn(
-                'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all',
-                aktif
-                  ? 'border-white text-white shadow-lg'
-                  : 'border-white/25 bg-white/10 text-white/75 hover:bg-white/20',
-              )}
-              style={aktif ? { backgroundColor: step.warna } : undefined}
               title={step.nama}
+              aria-pressed={aktif}
+              style={{
+                backgroundColor: step.warna,
+                boxShadow: aktif ? `0 0 0 3px #FFFFFF, 0 8px 20px ${step.warna}AA` : undefined,
+              }}
+              className={cn(
+                'flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold text-white transition-all duration-200',
+                aktif
+                  ? 'scale-110 border-white'
+                  : 'border-white/40 opacity-90 hover:scale-105 hover:opacity-100',
+              )}
             >
-              <span className="text-sm">{step.huruf}</span>
+              <span
+                className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-extrabold"
+                style={{ color: step.warna }}
+              >
+                {step.huruf}
+              </span>
               <span className="hidden sm:inline">{step.nama}</span>
               {selesai && <span aria-hidden>✓</span>}
             </button>
