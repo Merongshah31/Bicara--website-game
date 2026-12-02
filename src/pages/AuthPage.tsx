@@ -5,10 +5,15 @@
  */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpenCheck, GraduationCap, KeyRound, Mail, School, User } from 'lucide-react';
+import { ArrowLeft, BookOpenCheck, GraduationCap, KeyRound, Mail, School, Sparkles, User } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
-import { daftarAkaunSupabase, logMasukSupabase } from '@/lib/supabaseService';
+import {
+  daftarAkaunSupabase,
+  logMasukSupabase,
+  masukPantasSupabase,
+  type ProfilSupabase,
+} from '@/lib/supabaseService';
 import { cn } from '@/lib/cn';
 
 type Tab = 'masuk' | 'daftar';
@@ -41,6 +46,46 @@ export function AuthPage() {
     navigate(t === 'daftar' ? '/daftar' : '/login', { replace: true });
   };
 
+  const teruskanDenganProfil = async (profil: ProfilSupabase, adalahDaftar: boolean) => {
+    if (profil.peranan === 'cikgu') {
+      logMasukCikgu({
+        id: profil.id,
+        nama: profil.nama,
+        sekolah: profil.kelasAtauSekolah,
+        emel: profil.emel,
+      });
+      await muatRekodDariSupabase();
+      navigate('/cikgu');
+    } else {
+      const profilPelajar = {
+        id: profil.id,
+        nama: profil.nama,
+        kelas: profil.kelasAtauSekolah,
+        emel: profil.emel,
+      };
+      if (adalahDaftar) daftar(profilPelajar);
+      else logMasuk(profilPelajar);
+      await muatKemajuanDariSupabase(profil.id);
+      navigate('/peta');
+    }
+  };
+
+  const masukPantas = async () => {
+    setRalat(null);
+    setInfo(null);
+    setSedangProses(true);
+    try {
+      const res = await masukPantasSupabase(peranan);
+      if (res.ralat || !res.profil) {
+        setRalat(res.ralat ?? 'Gagal masuk pantas. Sila pastikan Supabase Auth aktif.');
+        return;
+      }
+      await teruskanDenganProfil(res.profil, false);
+    } finally {
+      setSedangProses(false);
+    }
+  };
+
   const hantar = async (e: FormEvent) => {
     e.preventDefault();
     setRalat(null);
@@ -51,11 +96,7 @@ export function AuthPage() {
       return;
     }
     if (!emel.trim() || !kataLaluan.trim()) {
-      setRalat(
-        peranan === 'cikgu'
-          ? 'Sila lengkapkan emel cikgu dan kata laluan.'
-          : 'Sila lengkapkan emel pelajar dan kata laluan.',
-      );
+      setRalat('Sila lengkapkan ID Pengguna / Emel dan kata laluan.');
       return;
     }
     if (tab === 'daftar' && kataLaluan.length < 6) {
@@ -85,54 +126,21 @@ export function AuthPage() {
           return;
         }
         if (res.profil) {
-          if (res.profil.peranan === 'cikgu') {
-            logMasukCikgu({
-              id: res.profil.id,
-              nama: res.profil.nama,
-              sekolah: res.profil.kelasAtauSekolah,
-              emel: res.profil.emel,
-            });
-            await muatRekodDariSupabase();
-            navigate('/cikgu');
-          } else {
-            daftar({
-              id: res.profil.id,
-              nama: res.profil.nama,
-              kelas: res.profil.kelasAtauSekolah,
-              emel: res.profil.emel,
-            });
-            await muatKemajuanDariSupabase(res.profil.id);
-            navigate('/peta');
-          }
+          await teruskanDenganProfil(res.profil, true);
         }
         return;
       }
 
       const res = await logMasukSupabase(emel.trim(), kataLaluan, peranan);
       if (res.ralat || !res.profil) {
-        setRalat(res.ralat ?? 'Log masuk gagal. Sila semak emel dan kata laluan anda.');
+        setRalat(
+          res.ralat ??
+            'Kata laluan salah atau akaun ini belum didaftarkan. Sila semak kata laluan anda atau klik "Daftar di sini".',
+        );
         return;
       }
 
-      if (res.profil.peranan === 'cikgu') {
-        logMasukCikgu({
-          id: res.profil.id,
-          nama: res.profil.nama,
-          sekolah: res.profil.kelasAtauSekolah,
-          emel: res.profil.emel,
-        });
-        await muatRekodDariSupabase();
-        navigate('/cikgu');
-      } else {
-        logMasuk({
-          id: res.profil.id,
-          nama: res.profil.nama,
-          kelas: res.profil.kelasAtauSekolah,
-          emel: res.profil.emel,
-        });
-        await muatKemajuanDariSupabase(res.profil.id);
-        navigate('/peta');
-      }
+      await teruskanDenganProfil(res.profil, false);
     } finally {
       setSedangProses(false);
     }
@@ -253,21 +261,21 @@ export function AuthPage() {
                 </Medan>
               </>
             )}
-            <Medan ikon={<Mail size={16} />} label={peranan === 'cikgu' ? 'Emel Cikgu' : 'Emel Pelajar'}>
+            <Medan ikon={<Mail size={16} />} label={peranan === 'cikgu' ? 'ID Pengguna / Emel Cikgu' : 'ID Pengguna / Emel Pelajar'}>
               <input
-                type="email"
+                type="text"
                 value={emel}
                 onChange={(e) => setEmel(e.target.value)}
-                placeholder={peranan === 'cikgu' ? 'cth: cikgu@sekolah.edu.my' : 'cth: pelajar@sekolah.edu.my'}
+                placeholder={peranan === 'cikgu' ? 'cth: cikgufarah atau cikgu@sekolah.edu.my' : 'cth: shahid atau pelajar@sekolah.edu.my'}
                 className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft/50"
               />
             </Medan>
-            <Medan ikon={<KeyRound size={16} />} label="Kata Laluan">
+            <Medan ikon={<KeyRound size={16} />} label="Kata Laluan (min. 6 aksara)">
               <input
                 type="password"
                 value={kataLaluan}
                 onChange={(e) => setKataLaluan(e.target.value)}
-                placeholder="••••••••"
+                placeholder="cth: 123456"
                 className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft/50"
               />
             </Medan>
@@ -299,6 +307,21 @@ export function AuthPage() {
                     : 'Daftar & Mula Bermain'}
             </button>
           </form>
+
+          {/* Masuk Pantas 1-Klik */}
+          <div className="mt-4 border-t border-parchment-border pt-4">
+            <button
+              type="button"
+              disabled={sedangProses}
+              onClick={() => void masukPantas()}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-gold bg-gold/25 py-2.5 text-xs font-extrabold text-royal transition hover:bg-gold/45 disabled:opacity-60"
+            >
+              <Sparkles size={15} className="text-amber-600" />
+              {peranan === 'cikgu'
+                ? 'Masuk Pantas Cikgu (1-Klik)'
+                : 'Masuk Pantas Murid (1-Klik)'}
+            </button>
+          </div>
 
           <p className="mt-4 text-center text-xs text-ink-soft">
             {tab === 'masuk' ? 'Belum ada akaun? ' : 'Sudah ada akaun? '}

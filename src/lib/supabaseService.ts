@@ -95,6 +95,33 @@ function petaBarisKeRekod(row: BarisRekodDb): RekodUjianBertutur {
    1. Autentikasi & Profil
    ============================================================ */
 
+function terjemahRalatAuth(mesej: string): string {
+  const m = mesej.toLowerCase();
+  if (m.includes('invalid login credentials') || m.includes('invalid_credentials')) {
+    return 'Kata laluan salah atau akaun ini belum didaftarkan. Sila semak kata laluan anda atau klik "Daftar di sini".';
+  }
+  if (m.includes('user already registered')) {
+    return 'ID Pengguna / Emel ini sudah didaftarkan. Sila Log Masuk.';
+  }
+  if (m.includes('email not confirmed')) {
+    return 'Emel belum disahkan. Sila matikan "Confirm email" di Supabase Dashboard -> Authentication -> Sign In / Providers.';
+  }
+  if (m.includes('email rate limit exceeded')) {
+    return 'Had penghantaran emel Supabase penuh. Sila matikan "Confirm email" di Supabase Dashboard supaya pendaftaran terus berjaya tanpa emel.';
+  }
+  if (m.includes('email signups are disabled')) {
+    return 'Pendaftaran emel dimatikan di Supabase. Sila hidupkan "Enable email provider" di Supabase Dashboard.';
+  }
+  return mesej;
+}
+
+export function normalkanEmelPengguna(input: string): string {
+  const bersih = input.trim().toLowerCase();
+  if (bersih.includes('@')) return bersih;
+  const slug = bersih.replace(/[^a-z0-9._-]+/g, '.').replace(/^\.+|\.+$/g, '') || 'pengguna';
+  return `${slug}@bicara.app`;
+}
+
 export async function daftarAkaunSupabase(input: {
   peranan: PerananPengguna;
   nama: string;
@@ -102,8 +129,9 @@ export async function daftarAkaunSupabase(input: {
   emel: string;
   kataLaluan: string;
 }): Promise<{ profil: ProfilSupabase | null; perlukanPengesahanEmel?: boolean; ralat?: string }> {
+  const emelSah = normalkanEmelPengguna(input.emel);
   const { data, error } = await supabase.auth.signUp({
-    email: input.emel,
+    email: emelSah,
     password: input.kataLaluan,
     options: {
       data: {
@@ -114,7 +142,7 @@ export async function daftarAkaunSupabase(input: {
     },
   });
 
-  if (error) return { profil: null, ralat: error.message };
+  if (error) return { profil: null, ralat: terjemahRalatAuth(error.message) };
   const user = data.user;
   if (!user) return { profil: null, ralat: 'Gagal mencipta akaun.' };
 
@@ -128,7 +156,7 @@ export async function daftarAkaunSupabase(input: {
     peranan: input.peranan,
     nama: input.nama,
     kelasAtauSekolah: input.kelasAtauSekolah,
-    emel: input.emel,
+    emel: emelSah,
   };
 
   await supabase.from('profiles').upsert({
@@ -147,24 +175,44 @@ export async function logMasukSupabase(
   kataLaluan: string,
   perananDipilih: PerananPengguna,
 ): Promise<{ profil: ProfilSupabase | null; ralat?: string }> {
+  const emelSah = normalkanEmelPengguna(emel);
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: emel,
+    email: emelSah,
     password: kataLaluan,
   });
-  if (error) return { profil: null, ralat: error.message };
+  if (error) return { profil: null, ralat: terjemahRalatAuth(error.message) };
   const user = data.user;
   if (!user) return { profil: null, ralat: 'Pengguna tidak dijumpai.' };
 
   const profil = await muatProfilPengguna(user.id, {
     peranan: (user.user_metadata?.peranan as PerananPengguna | undefined) ?? perananDipilih,
-    nama: (user.user_metadata?.nama as string | undefined) ?? emel.split('@')[0] ?? 'Pengguna',
+    nama: (user.user_metadata?.nama as string | undefined) ?? emelSah.split('@')[0] ?? 'Pengguna',
     kelasAtauSekolah:
       (user.user_metadata?.kelas_atau_sekolah as string | undefined) ??
       (perananDipilih === 'cikgu' ? 'Panitia Bahasa Melayu' : '4 Bestari'),
-    emel: user.email ?? emel,
+    emel: user.email ?? emelSah,
   });
 
   return { profil };
+}
+
+export async function masukPantasSupabase(peranan: PerananPengguna): Promise<{
+  profil: ProfilSupabase | null;
+  ralat?: string;
+}> {
+  const emelDemo = peranan === 'cikgu' ? 'cikgu.demo@bicara.app' : 'murid.demo@bicara.app';
+  const kataLaluanDemo = 'bicara123';
+
+  const cubaMasuk = await logMasukSupabase(emelDemo, kataLaluanDemo, peranan);
+  if (cubaMasuk.profil) return cubaMasuk;
+
+  return daftarAkaunSupabase({
+    peranan,
+    nama: peranan === 'cikgu' ? 'Cikgu Demo BICARA' : 'Pelajar Demo BICARA',
+    kelasAtauSekolah: peranan === 'cikgu' ? 'Panitia Bahasa Melayu' : '5 Bestari',
+    emel: emelDemo,
+    kataLaluan: kataLaluanDemo,
+  });
 }
 
 export async function muatProfilPengguna(

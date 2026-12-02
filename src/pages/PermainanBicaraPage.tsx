@@ -561,7 +561,7 @@ function ModalKeputusan({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="bg-gradient-to-r from-royal to-royal-mid px-6 py-5 text-center text-white">
-          <p className="text-xs font-bold uppercase tracking-wider text-gold-soft">Maklum Balas BICARA</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-gold-soft">Keputusan BICARA</p>
           <h2 className="font-display text-2xl font-extrabold">{tajukSoalan}</h2>
           <p className="mt-3 font-display text-5xl font-extrabold text-gold-soft">
             {keputusan.markahAkhir}
@@ -606,19 +606,6 @@ function ModalKeputusan({
               </p>
               <p className="text-[11px] text-ink-soft">Kata kunci isi dijumpai</p>
             </div>
-          </div>
-
-          {/* Maklum balas */}
-          <div className="mt-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink-soft">Maklum Balas</p>
-            <ul className="space-y-2">
-              {keputusan.maklumBalas.map((m, i) => (
-                <li key={i} className="flex gap-2 rounded-xl border border-parchment-border bg-parchment p-3 text-sm text-ink">
-                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-adventure" />
-                  {m}
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Transkrip */}
