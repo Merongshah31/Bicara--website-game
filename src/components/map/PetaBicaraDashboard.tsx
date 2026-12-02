@@ -10,7 +10,7 @@
  *   dalam array `STESEN_PETA` di bawah.
  * ▸ Jika anda ganti imej latar, kemas kini `NISBAH_PETA` (lebar / tinggi).
  */
-import { Compass, Lock, LogOut, MessageSquareText, Play, Star } from 'lucide-react';
+import { Compass, Lock, LogOut, MessageSquareText, Play, Star, Trophy } from 'lucide-react';
 import { soundManager } from '@/engines/audio/soundManager';
 import { cn } from '@/lib/cn';
 
@@ -191,6 +191,8 @@ interface PetaBicaraDashboardProps {
   /** Pilihan: bilangan maklum balas cikgu belum dibaca & pengendali buka modal */
   bilFeedbackBelumBaca?: number;
   onBukaFeedback?: () => void;
+  /** Pilihan: pengendali buka modal Ranking Leaderboard */
+  onBukaLeaderboard?: () => void;
 }
 
 export function PetaBicaraDashboard({
@@ -202,6 +204,7 @@ export function PetaBicaraDashboard({
   onKeluar,
   bilFeedbackBelumBaca = 0,
   onBukaFeedback,
+  onBukaLeaderboard,
 }: PetaBicaraDashboardProps) {
   const peratus = Math.min(
     100,
@@ -264,6 +267,21 @@ export function PetaBicaraDashboard({
         </div>
 
         <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2.5">
+          {onBukaLeaderboard && (
+            <button
+              type="button"
+              onClick={() => {
+                soundManager.playSfx('open');
+                onBukaLeaderboard();
+              }}
+              className="flex items-center gap-2 rounded-2xl border-[2.5px] border-[#F5B727] bg-[#073B8C]/95 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-lg backdrop-blur transition hover:scale-105 hover:bg-[#0D47A1]"
+              title="Lihat Ranking Leaderboard Pelajar"
+            >
+              <Trophy size={16} className="text-[#FFD84D]" />
+              <span className="hidden sm:inline">Leaderboard</span>
+            </button>
+          )}
+
           {onBukaFeedback && (
             <button
               type="button"

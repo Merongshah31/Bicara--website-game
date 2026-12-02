@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mic, Star } from 'lucide-react';
+import { MessageSquareText, Mic, RefreshCw, Star, X } from 'lucide-react';
 import {
   PetaBicaraDashboard,
   STESEN_PETA,
@@ -15,8 +15,9 @@ import {
 import { senaraiTema } from '@/data/bicaraData';
 import { istanaTerbuka, jumlahBintang, useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { cn } from '@/lib/cn';
-import type { TemaPulau } from '@/types/bicara';
+import type { RekodUjianBertutur, TemaPulau } from '@/types/bicara';
 
 type ModulTab = 'kuiz' | 'latihan';
 
@@ -31,12 +32,16 @@ export function IslandDashboardPage() {
   const navigate = useNavigate();
   const pelajar = useGameStore((s) => s.pelajar);
   const bintang = useGameStore((s) => s.bintang);
+  const kuizMarkah = useGameStore((s) => s.kuizMarkah);
   const setSesiAktif = useGameStore((s) => s.setSesiAktif);
   const logKeluar = useGameStore((s) => s.logKeluar);
   const [pinAktif, setPinAktif] = useState<StesenPeta | null>(null);
   const [bukaFeedback, setBukaFeedback] = useState(false);
+  const [bukaLeaderboard, setBukaLeaderboard] = useState(false);
+  const [tutupKadRingkas, setTutupKadRingkas] = useState(false);
 
   const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
+  const sedangMuatRekod = useTeacherStore((s) => s.sedangMuat);
   const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const tandaSemuaDibaca = useTeacherStore((s) => s.tandaSemuaDibaca);
 
@@ -44,21 +49,28 @@ export function IslandDashboardPage() {
     void muatRekodDariSupabase();
   }, [muatRekodDariSupabase]);
 
-  const senaraiFeedback = useMemo(() => {
+  // Semua rekod Kuiz Interaktif & Latihan Bertutur milik murid aktif
+  const rekodMurid = useMemo(() => {
     const emelAktif = (pelajar?.emel ?? '').toLowerCase();
     const namaAktif = (pelajar?.nama ?? '').toLowerCase();
     return rekodBertutur.filter(
       (r) =>
-        r.maklumBalasCikgu &&
-        ((emelAktif && r.emelMurid.toLowerCase() === emelAktif) ||
-          (namaAktif && r.namaMurid.toLowerCase() === namaAktif)),
+        (emelAktif && r.emelMurid.toLowerCase() === emelAktif) ||
+        (namaAktif && r.namaMurid.toLowerCase() === namaAktif),
     );
   }, [rekodBertutur, pelajar?.emel, pelajar?.nama]);
+
+  const senaraiFeedback = useMemo(
+    () => rekodMurid.filter((r) => Boolean(r.maklumBalasCikgu)),
+    [rekodMurid],
+  );
 
   const bilBelumBaca = useMemo(
     () => senaraiFeedback.filter((r) => r.maklumBalasCikgu && !r.maklumBalasCikgu.dibacaMurid).length,
     [senaraiFeedback],
   );
+
+  const rekodTerkini = senaraiFeedback[0] ?? rekodMurid[0];
 
   const totalBintang = jumlahBintang(bintang);
   const istana = istanaTerbuka(bintang);
@@ -156,6 +168,10 @@ export function IslandDashboardPage() {
         }}
         onPilihStesen={pilihPin}
         bilFeedbackBelumBaca={bilBelumBaca}
+        onBukaLeaderboard={() => {
+          setBukaLeaderboard(true);
+          void muatRekodDariSupabase();
+        }}
         onBukaFeedback={() => {
           setBukaFeedback(true);
           if (pelajar?.emel) void tandaSemuaDibaca(pelajar.emel);
@@ -165,6 +181,71 @@ export function IslandDashboardPage() {
           navigate('/');
         }}
       />
+
+      {/* Kad Ringkas Maklum Balas Guru terus di Peta (muncul selepas murid buat Kuiz / Latihan Bertutur) */}
+      {rekodTerkini && !tutupKadRingkas && (
+        <div className="absolute bottom-16 left-4 z-30 w-[330px] max-w-[calc(100vw-2rem)] rounded-2xl border-[2.5px] border-[#F5B727] bg-[#073B8C]/95 p-3.5 text-white shadow-2xl backdrop-blur">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#FFD84D]">
+              <MessageSquareText size={15} />
+              <span>
+                {rekodTerkini.maklumBalasCikgu
+                  ? 'Maklum Balas Guru Terkini'
+                  : 'Status Semakan Guru'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTutupKadRingkas(true)}
+              aria-label="Tutup kad maklum balas"
+              className="rounded-lg p-0.5 text-white/70 hover:bg-white/15 hover:text-white"
+            >
+              <X size={14} />
+            </button>
+          </div>
+
+          <p className="mt-1 truncate text-[11px] font-bold text-[#BFDBFE]">
+            {rekodTerkini.temaKod} · {rekodTerkini.tajukSoalan}
+          </p>
+
+          <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-extrabold">
+            {typeof rekodTerkini.markahKuiz === 'number' && (
+              <span className="rounded-full bg-[#F5B727] px-2 py-0.5 text-[#073B8C]">
+                Kuiz: {rekodTerkini.markahKuiz}%
+              </span>
+            )}
+            {rekodTerkini.markahAkhir > 0 && (
+              <span className="rounded-full bg-white/15 px-2 py-0.5 text-white">
+                Bertutur: {rekodTerkini.markahAkhir}% ({rekodTerkini.bintang}★)
+              </span>
+            )}
+          </div>
+
+          {rekodTerkini.maklumBalasCikgu ? (
+            <div className="mt-2 rounded-xl border border-[#F5B727]/50 bg-white/10 p-2.5 text-[11px] leading-relaxed text-white">
+              <p className="line-clamp-2">“{rekodTerkini.maklumBalasCikgu.ulasan}”</p>
+              <p className="mt-1 text-right text-[10px] font-bold text-[#FFD84D]">
+                — {rekodTerkini.maklumBalasCikgu.namaCikgu}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-2 rounded-xl bg-white/10 px-2.5 py-2 text-[11px] text-[#BFDBFE]">
+              ⏳ Aktiviti anda telah direkodkan. Menunggu ulasan &amp; maklum balas daripada guru.
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setBukaFeedback(true);
+              if (pelajar?.emel) void tandaSemuaDibaca(pelajar.emel);
+            }}
+            className="mt-2.5 w-full rounded-xl bg-[#F5B727] py-1.5 text-xs font-extrabold text-[#073B8C] transition hover:bg-[#FFD84D]"
+          >
+            Lihat Semua Maklum Balas ({rekodMurid.length}) →
+          </button>
+        </div>
+      )}
 
       {/* Modal Maklum Balas Cikgu */}
       {bukaFeedback && (
@@ -182,48 +263,80 @@ export function IslandDashboardPage() {
             >
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFD84D]">
-                  Ulasan &amp; Bimbingan
+                  Kuiz Interaktif &amp; Latihan Bertutur
                 </p>
                 <h2 className="font-display text-lg font-extrabold">Maklum Balas Cikgu</h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setBukaFeedback(false)}
-                className="rounded-xl border border-[#FFD84D]/50 bg-white/15 px-3 py-1.5 text-xs font-bold hover:bg-white/25"
-              >
-                ✕ Tutup
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void muatRekodDariSupabase()}
+                  disabled={sedangMuatRekod}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#FFD84D]/50 bg-white/15 px-2.5 py-1.5 text-xs font-bold hover:bg-white/25 disabled:opacity-50"
+                  title="Muat semula maklum balas terkini"
+                >
+                  <RefreshCw size={13} className={sedangMuatRekod ? 'animate-spin' : ''} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBukaFeedback(false)}
+                  className="rounded-xl border border-[#FFD84D]/50 bg-white/15 px-3 py-1.5 text-xs font-bold hover:bg-white/25"
+                >
+                  ✕ Tutup
+                </button>
+              </div>
             </div>
 
             <div className="max-h-[65vh] space-y-3 overflow-y-auto p-5">
-              {senaraiFeedback.length === 0 ? (
+              {rekodMurid.length === 0 ? (
                 <div className="rounded-2xl border border-[#BFDBFE] bg-white p-6 text-center">
-                  <p className="text-sm font-bold text-[#0A2558]">Belum ada maklum balas cikgu.</p>
+                  <p className="text-sm font-bold text-[#0A2558]">Belum ada rekod kuiz atau latihan bertutur.</p>
                   <p className="mt-1 text-xs text-[#3B598A]">
-                    Selesaikan Ujian Bertutur anda supaya cikgu dapat menyemak dan menghantar ulasan di sini.
+                    Selesaikan <strong>Kuiz Interaktif</strong> atau <strong>Latihan Bertutur</strong> pada mana-mana Tema (T1–T6) supaya cikgu dapat menyemak dan menghantar maklum balas di sini.
                   </p>
                 </div>
               ) : (
-                senaraiFeedback.map((r) => (
+                rekodMurid.map((r) => (
                   <div
                     key={r.id}
                     className="rounded-2xl border-2 border-[#BFDBFE] bg-white p-4 shadow-xs"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-[#073B8C] px-2.5 py-0.5 text-[10px] font-extrabold text-[#FFD84D]">
-                        {r.temaKod} · {r.markahAkhir}%
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-[#073B8C] px-2.5 py-0.5 text-[10px] font-extrabold text-[#FFD84D]">
+                          {r.temaKod}
+                        </span>
+                        {typeof r.markahKuiz === 'number' && (
+                          <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[10px] font-extrabold text-[#073B8C]">
+                            Kuiz Interaktif: {r.markahKuiz}%
+                          </span>
+                        )}
+                        {r.markahAkhir > 0 && (
+                          <span className="rounded-full bg-[#FEF9C3] px-2.5 py-0.5 text-[10px] font-extrabold text-[#92400E]">
+                            Latihan Bertutur: {r.markahAkhir}% ({r.bintang}★)
+                          </span>
+                        )}
+                      </div>
                       <span className="text-[11px] font-semibold text-[#3B598A]">
-                        {r.maklumBalasCikgu?.tarikh}
+                        {r.maklumBalasCikgu?.tarikh ?? r.tarikh}
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs font-extrabold text-[#0A2558]">{r.tajukSoalan}</p>
-                    <p className="mt-2 rounded-xl border border-[#F5B727]/60 bg-[#FEFCE8] p-3 text-xs leading-relaxed text-[#0A2558]">
-                      “{r.maklumBalasCikgu?.ulasan}”
-                    </p>
-                    <p className="mt-2 text-right text-[11px] font-bold text-[#0D47A1]">
-                      — {r.maklumBalasCikgu?.namaCikgu}
-                    </p>
+
+                    {r.maklumBalasCikgu ? (
+                      <>
+                        <p className="mt-2 rounded-xl border border-[#F5B727]/70 bg-[#FEFCE8] p-3 text-xs leading-relaxed text-[#0A2558]">
+                          “{r.maklumBalasCikgu.ulasan}”
+                        </p>
+                        <p className="mt-2 text-right text-[11px] font-bold text-[#0D47A1]">
+                          — {r.maklumBalasCikgu.namaCikgu}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="mt-2 rounded-xl border border-dashed border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[11px] font-semibold text-[#3B598A]">
+                        ⏳ Dihantar kepada cikgu — menunggu maklum balas guru.
+                      </p>
+                    )}
                   </div>
                 ))
               )}
@@ -232,9 +345,17 @@ export function IslandDashboardPage() {
         </div>
       )}
 
-      {/* HUD (tajuk, kemajuan, profil pelajar, legenda) disediakan oleh <PetaBicaraDashboard /> */}
-
-      {/* Legenda status pin disediakan oleh <PetaBicaraDashboard /> */}
+      {/* Modal Ranking Leaderboard Pelajar */}
+      {bukaLeaderboard && (
+        <LeaderboardModal
+          rekod={rekodBertutur}
+          emelAktif={pelajar?.emel}
+          namaAktif={pelajar?.nama}
+          sedangMuat={sedangMuatRekod}
+          onMuatSemula={() => void muatRekodDariSupabase()}
+          onTutup={() => setBukaLeaderboard(false)}
+        />
+      )}
 
       {/* Modal 04 — Popup Tema & Pilih Tahap */}
       {pinAktif && temaBerkaitan && (
@@ -242,6 +363,8 @@ export function IslandDashboardPage() {
           pin={pinAktif}
           tema={temaBerkaitan}
           bintang={bintang}
+          kuizMarkah={kuizMarkah}
+          rekodMurid={rekodMurid}
           onTutup={() => setPinAktif(null)}
           onBukaModul={bukaModul}
         />
@@ -254,18 +377,24 @@ function ModalTema({
   pin,
   tema,
   bintang,
+  kuizMarkah,
+  rekodMurid,
   onTutup,
   onBukaModul,
 }: {
   pin: StesenPeta;
   tema: TemaPulau;
   bintang: Record<string, number>;
+  kuizMarkah: Record<string, number>;
+  rekodMurid: RekodUjianBertutur[];
   onTutup: () => void;
   onBukaModul: (tab: ModulTab, soalanId: string, temaId: string) => void;
 }) {
   const [indeksSoalan, setIndeksSoalan] = useState(0);
   const [tab, setTab] = useState<ModulTab>('latihan');
   const soalan = tema.soalan[indeksSoalan];
+  const rekodSoalan = rekodMurid.find((r) => r.soalanId === soalan.id);
+  const markahKuizSoalan = kuizMarkah[soalan.id] ?? rekodSoalan?.markahKuiz;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs" onClick={onTutup}>
@@ -323,18 +452,36 @@ function ModalTema({
           <div className="mt-4 rounded-2xl border-2 border-[#BFDBFE] bg-white p-4">
             <p className="text-sm font-bold leading-relaxed text-[#0A2558]">{soalan.soalan}</p>
             <p className="mt-2 text-xs italic text-[#3B598A]">Kehendak soalan: {soalan.kehendakSoalan}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="text-xs font-extrabold text-[#3B598A]">Bintang:</span>
-              {(() => {
-                const b = bintang[soalan.id] ?? 0;
-                return (
-                  <span className="text-sm text-[#F5B727]">
-                    {'★'.repeat(b)}
-                    <span className="text-[#CBD5E1]">{'★'.repeat(3 - b)}</span>
-                  </span>
-                );
-              })()}
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-extrabold text-[#3B598A]">Bertutur:</span>
+                {(() => {
+                  const b = bintang[soalan.id] ?? 0;
+                  return (
+                    <span className="text-sm text-[#F5B727]">
+                      {'★'.repeat(b)}
+                      <span className="text-[#CBD5E1]">{'★'.repeat(3 - b)}</span>
+                    </span>
+                  );
+                })()}
+              </div>
+              {typeof markahKuizSoalan === 'number' && (
+                <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-extrabold text-[#073B8C]">
+                  Kuiz Interaktif: {markahKuizSoalan}%
+                </span>
+              )}
             </div>
+
+            {rekodSoalan?.maklumBalasCikgu && (
+              <div className="mt-3 rounded-xl border border-[#F5B727] bg-[#FEFCE8] p-3">
+                <p className="text-[11px] font-extrabold text-[#073B8C]">
+                  💬 Maklum Balas Guru ({rekodSoalan.maklumBalasCikgu.namaCikgu}):
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#0A2558]">
+                  “{rekodSoalan.maklumBalasCikgu.ulasan}”
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Tab aktiviti */}

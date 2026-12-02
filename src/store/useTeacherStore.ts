@@ -7,6 +7,7 @@ import {
   hantarMaklumBalasSupabase,
   logKeluarSupabase,
   muatSemuaRekodBertuturSupabase,
+  simpanMarkahKuizKeRekodSupabase,
   simpanRekodBertuturSupabase,
   tandaSemuaDibacaSupabase,
 } from '@/lib/supabaseService';
@@ -44,6 +45,17 @@ interface SimpanRekodInput {
   transkripLangkah: Partial<Record<BicaraStepKey, string>>;
 }
 
+interface SimpanKuizInput {
+  userId?: string | null;
+  namaMurid: string;
+  kelas: string;
+  emelMurid: string;
+  temaKod: string;
+  tajukSoalan: string;
+  soalanId: string;
+  markahKuiz: number;
+}
+
 interface TeacherState {
   cikgu: CikguProfile | null;
   rekodBertutur: RekodUjianBertutur[];
@@ -52,6 +64,7 @@ interface TeacherState {
   logKeluarCikgu: () => void;
   muatRekodDariSupabase: () => Promise<void>;
   simpanRekodBertutur: (input: SimpanRekodInput) => Promise<void>;
+  simpanRekodKuiz: (input: SimpanKuizInput) => Promise<void>;
   hantarMaklumBalas: (rekodId: string, ulasan: string, namaCikgu: string) => Promise<boolean>;
   tandaSemuaDibaca: (emelMurid: string) => Promise<void>;
 }
@@ -77,7 +90,12 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
   simpanRekodBertutur: async (input) => {
     const tersimpan = await simpanRekodBertuturSupabase(input.userId ?? null, input);
     if (tersimpan) {
-      set((state) => ({ rekodBertutur: [tersimpan, ...state.rekodBertutur] }));
+      set((state) => ({
+        rekodBertutur: [
+          tersimpan,
+          ...state.rekodBertutur.filter((r) => r.id !== tersimpan.id),
+        ],
+      }));
       return;
     }
     // Fallback memori sementara jika rangkaian terganggu
@@ -98,6 +116,18 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
       transkripLangkah: input.transkripLangkah,
     };
     set((state) => ({ rekodBertutur: [tempatan, ...state.rekodBertutur] }));
+  },
+
+  simpanRekodKuiz: async (input) => {
+    const tersimpan = await simpanMarkahKuizKeRekodSupabase(input.userId ?? null, input);
+    if (tersimpan) {
+      set((state) => ({
+        rekodBertutur: [
+          tersimpan,
+          ...state.rekodBertutur.filter((r) => r.id !== tersimpan.id),
+        ],
+      }));
+    }
   },
 
   hantarMaklumBalas: async (rekodId, ulasan, namaCikgu) => {

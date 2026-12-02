@@ -285,6 +285,40 @@ export async function simpanRekodBertuturSupabase(
     transkripLangkah: Partial<Record<BicaraStepKey, string>>;
   },
 ): Promise<RekodUjianBertutur | null> {
+  // Semak jika rekod untuk (emel_murid, soalan_id) sudah wujud (cth. dari Kuiz Interaktif)
+  const { data: sediaAda } = await supabase
+    .from('speaking_submissions')
+    .select('id, markah_kuiz')
+    .eq('emel_murid', input.emelMurid)
+    .eq('soalan_id', input.soalanId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const kuizGabung = input.markahKuiz ?? (sediaAda?.markah_kuiz as number | null) ?? null;
+
+  if (sediaAda?.id) {
+    const { data, error } = await supabase
+      .from('speaking_submissions')
+      .update({
+        user_id: userId,
+        nama_murid: input.namaMurid,
+        kelas: input.kelas,
+        markah_akhir: input.markahAkhir,
+        bintang: input.bintang,
+        gelaran: input.gelaran,
+        pecahan: input.pecahan,
+        markah_kuiz: kuizGabung,
+        transkrip_langkah: input.transkripLangkah,
+      })
+      .eq('id', sediaAda.id)
+      .select('*')
+      .single();
+
+    if (error || !data) return null;
+    return petaBarisKeRekod(data as BarisRekodDb);
+  }
+
   const { data, error } = await supabase
     .from('speaking_submissions')
     .insert({
@@ -299,8 +333,66 @@ export async function simpanRekodBertuturSupabase(
       bintang: input.bintang,
       gelaran: input.gelaran,
       pecahan: input.pecahan,
-      markah_kuiz: input.markahKuiz ?? null,
+      markah_kuiz: kuizGabung,
       transkrip_langkah: input.transkripLangkah,
+    })
+    .select('*')
+    .single();
+
+  if (error || !data) return null;
+  return petaBarisKeRekod(data as BarisRekodDb);
+}
+
+export async function simpanMarkahKuizKeRekodSupabase(
+  userId: string | null,
+  input: {
+    namaMurid: string;
+    kelas: string;
+    emelMurid: string;
+    temaKod: string;
+    tajukSoalan: string;
+    soalanId: string;
+    markahKuiz: number;
+  },
+): Promise<RekodUjianBertutur | null> {
+  const { data: sediaAda } = await supabase
+    .from('speaking_submissions')
+    .select('id, markah_kuiz')
+    .eq('emel_murid', input.emelMurid)
+    .eq('soalan_id', input.soalanId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const kuizTertinggi = Math.max(Number(sediaAda?.markah_kuiz ?? 0), input.markahKuiz);
+
+  if (sediaAda?.id) {
+    const { data, error } = await supabase
+      .from('speaking_submissions')
+      .update({ markah_kuiz: kuizTertinggi })
+      .eq('id', sediaAda.id)
+      .select('*')
+      .single();
+    if (error || !data) return null;
+    return petaBarisKeRekod(data as BarisRekodDb);
+  }
+
+  const { data, error } = await supabase
+    .from('speaking_submissions')
+    .insert({
+      user_id: userId,
+      nama_murid: input.namaMurid,
+      kelas: input.kelas,
+      emel_murid: input.emelMurid,
+      tema_kod: input.temaKod,
+      tajuk_soalan: input.tajukSoalan,
+      soalan_id: input.soalanId,
+      markah_akhir: 0,
+      bintang: 0,
+      gelaran: 'Selesai Kuiz Interaktif',
+      pecahan: { struktur: 0, wacana: 0, isi: 0, kelancaran: 0 },
+      markah_kuiz: kuizTertinggi,
+      transkrip_langkah: {},
     })
     .select('*')
     .single();

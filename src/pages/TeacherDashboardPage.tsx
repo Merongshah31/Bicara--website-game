@@ -19,9 +19,11 @@ import {
   Search,
   Send,
   Star,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur } from '@/types/bicara';
@@ -52,6 +54,7 @@ export function TeacherDashboardPage() {
   const [rekodDipilihId, setRekodDipilihId] = useState<string>(rekodBertutur[0]?.id ?? '');
   const [drafUlasan, setDrafUlasan] = useState('');
   const [notisHantar, setNotisHantar] = useState(false);
+  const [bukaLeaderboard, setBukaLeaderboard] = useState(false);
 
   const senaraiTapis = useMemo(() => {
     const q = carian.trim().toLowerCase();
@@ -128,6 +131,16 @@ export function TeacherDashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setBukaLeaderboard(true);
+                void muatRekodDariSupabase();
+              }}
+              className="flex items-center gap-1.5 rounded-xl border border-gold bg-gold px-3.5 py-2 text-xs font-extrabold text-royal-night shadow transition hover:bg-gold-soft"
+            >
+              <Trophy size={14} /> Leaderboard
+            </button>
             {cikgu && (
               <div className="hidden text-right sm:block">
                 <p className="text-xs font-extrabold text-white">{cikgu.nama}</p>
@@ -451,6 +464,14 @@ export function TeacherDashboardPage() {
           </div>
         </section>
       </main>
+
+      {bukaLeaderboard && (
+        <LeaderboardModal
+          rekod={rekodBertutur}
+          onMuatSemula={() => void muatRekodDariSupabase()}
+          onTutup={() => setBukaLeaderboard(false)}
+        />
+      )}
     </div>
   );
 }

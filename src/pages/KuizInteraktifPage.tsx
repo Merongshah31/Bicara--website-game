@@ -12,6 +12,7 @@ import { StarRating } from '@/components/common/StarRating';
 import { dapatkanSoalan, dapatkanTema } from '@/data/bicaraData';
 import { janaKuiz } from '@/engines/quiz/quizGenerator';
 import { useGameStore } from '@/store/useGameStore';
+import { useTeacherStore } from '@/store/useTeacherStore';
 import { cn } from '@/lib/cn';
 import { soundManager } from '@/engines/audio/soundManager';
 import type { Bintang } from '@/types/bicara';
@@ -29,7 +30,9 @@ export function KuizInteraktifPage() {
   const tema = dapatkanTema(temaId);
   const soalanId = carian.get('soalan') ?? tema?.soalan[0]?.id;
   const soalan = dapatkanSoalan(temaId, soalanId);
+  const pelajar = useGameStore((s) => s.pelajar);
   const tetapkanKuiz = useGameStore((s) => s.tetapkanKuiz);
+  const simpanRekodKuiz = useTeacherStore((s) => s.simpanRekodKuiz);
 
   const kuiz = useMemo(() => (soalan ? janaKuiz(soalan) : []), [soalan]);
 
@@ -94,6 +97,18 @@ export function KuizInteraktifPage() {
     if (indeks + 1 >= jumlah) {
       const peratus = Math.round((markah / jumlah) * 100);
       tetapkanKuiz(soalan.id, peratus);
+      if (pelajar) {
+        void simpanRekodKuiz({
+          userId: pelajar.id ?? null,
+          namaMurid: pelajar.nama,
+          kelas: pelajar.kelas,
+          emelMurid: pelajar.emel,
+          temaKod: tema.kodPin,
+          tajukSoalan: soalan.tajukRingkas,
+          soalanId: soalan.id,
+          markahKuiz: peratus,
+        });
+      }
       setSelesai(true);
       soundManager.playSfx(peratus >= 55 ? 'fanfare' : 'open');
       if (peratus >= 55) void confetti({ particleCount: 120, spread: 80, origin: { y: 0.7 } });
